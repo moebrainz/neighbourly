@@ -22,6 +22,9 @@ export interface FormData {
     mobile9: number;
     overallComment: string;
     anonymous: boolean;
+    /** Set when the estate was picked from Mapbox search. */
+    lng?: number;
+    lat?: number;
 }
 
 export interface StarRatingProps {
