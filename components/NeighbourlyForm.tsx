@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import * as Toast from "@radix-ui/react-toast";
 import NetworkRating from "./NetworkRating";
 import StarRating from "./StarRating";
+import { LAGOS_LGAS } from "@/lib/lagos";
 
 const STEPS: Step[] = [
   { id: 1, label: "Location", short: "01" },
@@ -14,29 +15,7 @@ const STEPS: Step[] = [
   { id: 5, label: "Submit", short: "05" },
 ];
 
-const LGAS = [
-  "Alimosho",
-  "Ajeromi-Ifelodun",
-  "Kosofe",
-  "Mushin",
-  "Oshodi-Isolo",
-  "Ojo",
-  "Ikorodu",
-  "Surulere",
-  "Agege",
-  "Ifako-Ijaye",
-  "Shomolu",
-  "Abeokuta",
-  "Lagos Island",
-  "Lagos Mainland",
-  "Somolu",
-  "Apapa",
-  "Badagry",
-  "Epe",
-  "Ibeju-Lekki",
-  "Ikeja",
-  "Eti-Osa",
-];
+const LGAS = LAGOS_LGAS;
 
 const initialFormData: FormData = {
   lga: "",
@@ -47,6 +26,7 @@ const initialFormData: FormData = {
   flooding: 0,
   roads: 0,
   security: 0,
+  emergency: 0,
   marketAccess: 0,
   transport: 0,
   transportCostRange: "",
@@ -79,7 +59,7 @@ export default function NeighbourlyForm() {
     const savedData = localStorage.getItem("neighbourlyFormData");
     if (savedData) {
       try {
-        setFormData(JSON.parse(savedData));
+        setFormData({ ...initialFormData, ...JSON.parse(savedData) });
       } catch (e) {
         // ignore parse error
       }
@@ -133,7 +113,6 @@ export default function NeighbourlyForm() {
         const data = await res.json();
         if (data.features) {
 
-          console.log(data.features);
           setSuggestions(data.features);
         }
       } catch (err) {
@@ -169,6 +148,7 @@ export default function NeighbourlyForm() {
     if (step === 3)
       return (
         formData.security > 0 &&
+        formData.emergency > 0 &&
         formData.marketAccess > 0 &&
         formData.transport > 0
       );
@@ -200,7 +180,10 @@ export default function NeighbourlyForm() {
       });
 
       if (!res.ok) {
-        throw new Error("Failed to submit review. Please try again.");
+        const body = await res.json().catch(() => null);
+        throw new Error(
+          body?.error || "Failed to submit review. Please try again.",
+        );
       }
 
       setSubmitted(true);
@@ -233,6 +216,7 @@ export default function NeighbourlyForm() {
     { label: "Flooding", val: formData.flooding, icon: "🌧" },
     { label: "Roads", val: formData.roads, icon: "🛣" },
     { label: "Security", val: formData.security, icon: "🔒" },
+    { label: "Emergency", val: formData.emergency, icon: "🚑" },
     { label: "Markets", val: formData.marketAccess, icon: "🛒" },
     { label: "Transport", val: formData.transport, icon: "🚌" },
   ];
@@ -333,7 +317,13 @@ export default function NeighbourlyForm() {
                 placeholder="e.g. Iyana Ipaja Estate, Magodo Phase 2"
                 value={formData.estate}
                 onChange={(e) => {
-                  update("estate", e.target.value);
+                  // Typing by hand clears any location picked from search.
+                  setFormData((prev) => ({
+                    ...prev,
+                    estate: e.target.value,
+                    lng: undefined,
+                    lat: undefined,
+                  }));
                   setShowSuggestions(true);
                 }}
                 onFocus={() => setShowSuggestions(true)}
@@ -374,7 +364,12 @@ export default function NeighbourlyForm() {
                         }}
                         onMouseDown={(e) => {
                           e.preventDefault();
-                          update("estate", s.text);
+                          setFormData((prev) => ({
+                            ...prev,
+                            estate: s.text,
+                            lng: s.center?.[0],
+                            lat: s.center?.[1],
+                          }));
                           setShowSuggestions(false);
                         }}
                       >
@@ -458,7 +453,7 @@ export default function NeighbourlyForm() {
             <div className="divider" />
             <StarRating
               label="Flood Risk"
-              description="Does the area flood during rainy season?"
+              description="5 stars = never floods, 1 star = floods badly in rainy season"
               icon="🌧"
               value={formData.flooding}
               onChange={(v) => update("flooding", v)}
@@ -492,6 +487,14 @@ export default function NeighbourlyForm() {
               icon="🔒"
               value={formData.security}
               onChange={(v) => update("security", v)}
+            />
+            <div className="divider" />
+            <StarRating
+              label="Emergency Access"
+              description="How quickly can you reach a hospital, police or fire service in an emergency?"
+              icon="🚑"
+              value={formData.emergency}
+              onChange={(v) => update("emergency", v)}
             />
             <div className="divider" />
             <StarRating

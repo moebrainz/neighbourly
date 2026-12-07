@@ -1,21 +1,39 @@
 import connectToDatabase from "@/lib/mongodb";
+import { validateReview } from "@/lib/reviewValidation";
 import Review from "@/models/Review";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
+  let body: unknown;
   try {
-    const data = await req.json();
-    
+    body = await req.json();
+  } catch {
+    return NextResponse.json(
+      { success: false, error: "Invalid JSON." },
+      { status: 400 },
+    );
+  }
+
+  const result = validateReview(body);
+  if (!result.ok) {
+    return NextResponse.json(
+      { success: false, error: result.errors.join(" "), errors: result.errors },
+      { status: 400 },
+    );
+  }
+
+  try {
     await connectToDatabase();
-    
-    const newReview = await Review.create(data);
-    
-    return NextResponse.json({ success: true, data: newReview }, { status: 201 });
-  } catch (error: any) {
+    const newReview = await Review.create(result.data);
+    return NextResponse.json(
+      { success: true, data: { id: newReview._id } },
+      { status: 201 },
+    );
+  } catch (error) {
     console.error("Error creating review:", error);
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to create review" },
-      { status: 500 }
+      { success: false, error: "Failed to save review. Please try again." },
+      { status: 500 },
     );
   }
 }
