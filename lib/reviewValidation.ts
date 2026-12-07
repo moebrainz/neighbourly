@@ -9,6 +9,7 @@ export interface ValidReview {
   flooding: number;
   roads: number;
   security: number;
+  emergency: number;
   marketAccess: number;
   transport: number;
   transportCostRange: string;
@@ -28,6 +29,7 @@ const REQUIRED_RATINGS = [
   "flooding",
   "roads",
   "security",
+  "emergency",
   "marketAccess",
   "transport",
 ] as const;
@@ -109,6 +111,7 @@ export function validateReview(body: unknown): Result {
       flooding: ratings.flooding,
       roads: ratings.roads,
       security: ratings.security,
+      emergency: ratings.emergency,
       marketAccess: ratings.marketAccess,
       transport: ratings.transport,
       transportCostRange: text(b.transportCostRange, 40),

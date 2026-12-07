@@ -22,6 +22,8 @@ export const CARRIERS = [
 ] as const;
 export type CarrierKey = (typeof CARRIERS)[number]["key"];
 
+import type { AccessInfo } from "@/lib/placeCategories";
+
 export interface NeighbourhoodSummary {
   slug: string;
   name: string;
@@ -31,6 +33,10 @@ export interface NeighbourhoodSummary {
   /** Average rating per carrier, or null where nobody rated it. */
   carriers: Record<CarrierKey, number | null>;
   bestCarrier: string | null;
+  /** Residents' average emergency access rating (newer reviews only). */
+  emergencyRating: number | null;
+  /** Emergency access and amenities from OpenStreetMap + Mapbox, if computed. */
+  access: AccessInfo | null;
   reviews: number;
   /** Change in overall score: last 30 days vs. everything before. Null if not enough data. */
   trend: number | null;

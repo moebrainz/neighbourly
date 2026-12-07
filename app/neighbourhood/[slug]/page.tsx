@@ -9,6 +9,13 @@ import {
   getNeighbourhood,
   type ScoreKey,
 } from "@/lib/neighbourhoods";
+import {
+  AMENITY_CATEGORIES,
+  AMENITY_RADIUS_KM,
+  EMERGENCY_CATEGORIES,
+  PLACE_LABELS,
+} from "@/lib/placeCategories";
+import { minutesToScore } from "@/lib/scoring";
 
 export const dynamic = "force-dynamic";
 
@@ -121,6 +128,95 @@ export default async function NeighbourhoodDetailPage({
             );
           })}
         </div>
+
+        <h2 className="nb-section-title">Emergency access</h2>
+        {n.access ? (
+          <>
+            <div className="nb-grid">
+              {EMERGENCY_CATEGORIES.map((c) => {
+                const p = n.access!.nearest[c];
+                return (
+                  <div key={c} className="nb-tile">
+                    <div className="nb-tile-label">
+                      <span>
+                        {PLACE_LABELS[c].icon} Nearest {PLACE_LABELS[c].label.toLowerCase()}
+                      </span>
+                      <span
+                        className="nb-tile-score"
+                        style={{ color: p ? scoreColor(minutesToScore(p.driveMinutes)) : "var(--ink3)" }}
+                      >
+                        {p ? `${p.estimated ? "~" : ""}${p.driveMinutes}′` : "–"}
+                      </span>
+                    </div>
+                    <div className="nb-tile-note">
+                      {p
+                        ? `${p.name} · ${p.distanceKm} km${p.estimated ? " · estimated drive time" : " · drive time with traffic"}`
+                        : "None found within 30 km"}
+                    </div>
+                  </div>
+                );
+              })}
+              <div className="nb-tile">
+                <div className="nb-tile-label">
+                  <span>🚑 Emergency score</span>
+                  <span
+                    className="nb-tile-score"
+                    style={{ color: scoreColor(n.access.emergencyScore) }}
+                  >
+                    {n.access.emergencyScore.toFixed(1)}
+                  </span>
+                </div>
+                <div className="nb-tile-note">
+                  5 = help within 5 minutes, 1 = 25 minutes or more
+                  {n.emergencyRating != null &&
+                    ` · residents rate it ${n.emergencyRating.toFixed(1)}`}
+                </div>
+              </div>
+            </div>
+
+            <h2 className="nb-section-title">
+              Amenities within {AMENITY_RADIUS_KM} km
+            </h2>
+            <div className="nb-grid">
+              {AMENITY_CATEGORIES.map((c) => (
+                <div key={c} className="nb-tile">
+                  <div className="nb-tile-label">
+                    <span>
+                      {PLACE_LABELS[c].icon} {PLACE_LABELS[c].label}
+                    </span>
+                    <span className="nb-tile-score">{n.access!.amenities[c]}</span>
+                  </div>
+                </div>
+              ))}
+              <div className="nb-tile">
+                <div className="nb-tile-label">
+                  <span>🏪 Amenities score</span>
+                  <span
+                    className="nb-tile-score"
+                    style={{ color: scoreColor(n.access.amenityScore) }}
+                  >
+                    {n.access.amenityScore.toFixed(1)}
+                  </span>
+                </div>
+                <div className="nb-tile-note">
+                  Based on the mix of amenities nearby
+                </div>
+              </div>
+            </div>
+            <p className="nb-source">
+              Places from OpenStreetMap, drive times from Mapbox. Updated{" "}
+              {formatDate(n.access.computedAt)}.
+            </p>
+          </>
+        ) : (
+          <p className="nb-empty">
+            {n.emergencyRating != null
+              ? `Residents rate emergency access ${n.emergencyRating.toFixed(1)}/5. `
+              : ""}
+            Drive times to the nearest hospital, police and fire station will
+            appear once this area has been mapped.
+          </p>
+        )}
 
         <h2 className="nb-section-title">Mobile networks</h2>
         <div className="nb-grid">

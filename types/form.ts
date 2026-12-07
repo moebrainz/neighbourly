@@ -13,6 +13,7 @@ export interface FormData {
     flooding: number;
     roads: number;
     security: number;
+    emergency: number;
     marketAccess: number;
     transport: number;
     transportCostRange: string;

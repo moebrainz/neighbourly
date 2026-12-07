@@ -8,6 +8,7 @@ import {
   type NeighbourhoodScores,
   type NeighbourhoodSummary,
 } from "@/lib/neighbourhoodTypes";
+import { EMERGENCY_CATEGORIES, PLACE_LABELS } from "@/lib/placeCategories";
 
 type Neighborhood = NeighbourhoodSummary;
 
@@ -26,6 +27,8 @@ const CATEGORIES: Category[] = [
   { id: "transport", label: "Transport", icon: "🚌" },
   { id: "market", label: "Markets", icon: "🛒" },
   { id: "network", label: "Network", icon: "📶" },
+  { id: "emergency", label: "Emergency", icon: "🚑" },
+  { id: "amenities", label: "Amenities", icon: "🏪" },
 ];
 
 // Places a neighbourhood on the schematic map using the average location of
@@ -45,10 +48,16 @@ const mapPosition = (n: Neighborhood): { x: number; y: number } | null => {
 const trendDir = (t: number | null): "up" | "down" | "flat" =>
   t == null || t === 0 ? "flat" : t > 0 ? "up" : "down";
 
-const getScore = (n: Neighborhood, cat: string): number => {
+// Null means there is no data yet for that category (shown as "–").
+const getScore = (n: Neighborhood, cat: string): number | null => {
   if (cat === "all") return n.overall;
-  return n.scores[cat as keyof NeighbourhoodScores] || 0;
+  if (cat === "emergency")
+    return n.access?.emergencyScore ?? n.emergencyRating ?? null;
+  if (cat === "amenities") return n.access?.amenityScore ?? null;
+  return n.scores[cat as keyof NeighbourhoodScores] ?? null;
 };
+
+const NO_DATA_COLOR = "#666";
 
 const scoreColor = (score: number): string => {
   if (score >= 4.0) return "#2A7D1F";
@@ -200,7 +209,7 @@ export default function NeighbourhoodDashboard({
       n.lga.toLowerCase().includes(searchQuery.toLowerCase()),
   ).sort((a, b) =>
     sortBy === "score"
-      ? getScore(b, activeCategory) - getScore(a, activeCategory)
+      ? (getScore(b, activeCategory) ?? -1) - (getScore(a, activeCategory) ?? -1)
       : b.reviews - a.reviews,
   );
 
@@ -270,7 +279,7 @@ export default function NeighbourhoodDashboard({
           )}
           {filtered.map((n, idx) => {
             const score = getScore(n, activeCategory);
-            const color = scoreColor(score);
+            const color = score == null ? NO_DATA_COLOR : scoreColor(score);
             const isActive = selected?.slug === n.slug;
             return (
               <button
@@ -288,7 +297,7 @@ export default function NeighbourhoodDashboard({
                 </div>
                 <div className="dash-nb-score-block">
                   <div className="dash-nb-score" style={{ color }}>
-                    {score.toFixed(1)}
+                    {score == null ? "–" : score.toFixed(1)}
                   </div>
                   <div className={`dash-nb-trend ${trendDir(n.trend)}`}>
                     {trendDir(n.trend) === "flat"
@@ -400,8 +409,8 @@ export default function NeighbourhoodDashboard({
                 const pos = mapPosition(n);
                 if (!pos) return null;
                 const score = getScore(n, activeCategory);
-                const color = scoreColor(score);
-                const bg = scoreBg(score);
+                const color = score == null ? NO_DATA_COLOR : scoreColor(score);
+                const bg = score == null ? "rgba(102,102,102,0.15)" : scoreBg(score);
                 const isSelected = selected?.slug === n.slug;
                 const isHovered = hoveredNeighborhood === n.slug;
                 return (
@@ -422,7 +431,7 @@ export default function NeighbourhoodDashboard({
                       className="dash-pin-score"
                       style={{ color: isSelected ? "#1A1A18" : color }}
                     >
-                      {score.toFixed(1)}
+                      {score == null ? "–" : score.toFixed(1)}
                     </span>
                     {(isHovered || isSelected) && (
                       <div className="dash-pin-tooltip">
@@ -564,6 +573,49 @@ export default function NeighbourhoodDashboard({
                     </div>
                   );
                 })}
+              </div>
+
+              <div className="dash-access-box">
+                <div className="dash-access-title">🚑 Emergency access</div>
+                {selected.access ? (
+                  <>
+                    {EMERGENCY_CATEGORIES.map((c) => {
+                      const p = selected.access!.nearest[c];
+                      return (
+                        <div key={c} className="dash-access-row">
+                          <span>
+                            {PLACE_LABELS[c].icon} {PLACE_LABELS[c].label}
+                          </span>
+                          <span>
+                            {p
+                              ? `${p.estimated ? "~" : ""}${p.driveMinutes} min drive`
+                              : "None within 30 km"}
+                          </span>
+                        </div>
+                      );
+                    })}
+                    <div className="dash-access-row dash-access-strong">
+                      <span>Emergency score</span>
+                      <span style={{ color: scoreColor(selected.access.emergencyScore) }}>
+                        {selected.access.emergencyScore.toFixed(1)}
+                      </span>
+                    </div>
+                    <div className="dash-access-row dash-access-strong">
+                      <span>🏪 Amenities score</span>
+                      <span style={{ color: scoreColor(selected.access.amenityScore) }}>
+                        {selected.access.amenityScore.toFixed(1)}
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="dash-access-row">
+                    <span>
+                      {selected.emergencyRating != null
+                        ? `Residents rate it ${selected.emergencyRating.toFixed(1)}/5. Drive times appear after the area is mapped.`
+                        : "Drive times to the nearest hospital, police and fire station appear after the area is mapped."}
+                    </span>
+                  </div>
+                )}
               </div>
 
               <Link

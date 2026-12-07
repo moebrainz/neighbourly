@@ -26,6 +26,7 @@ const initialFormData: FormData = {
   flooding: 0,
   roads: 0,
   security: 0,
+  emergency: 0,
   marketAccess: 0,
   transport: 0,
   transportCostRange: "",
@@ -58,7 +59,7 @@ export default function NeighbourlyForm() {
     const savedData = localStorage.getItem("neighbourlyFormData");
     if (savedData) {
       try {
-        setFormData(JSON.parse(savedData));
+        setFormData({ ...initialFormData, ...JSON.parse(savedData) });
       } catch (e) {
         // ignore parse error
       }
@@ -147,6 +148,7 @@ export default function NeighbourlyForm() {
     if (step === 3)
       return (
         formData.security > 0 &&
+        formData.emergency > 0 &&
         formData.marketAccess > 0 &&
         formData.transport > 0
       );
@@ -214,6 +216,7 @@ export default function NeighbourlyForm() {
     { label: "Flooding", val: formData.flooding, icon: "🌧" },
     { label: "Roads", val: formData.roads, icon: "🛣" },
     { label: "Security", val: formData.security, icon: "🔒" },
+    { label: "Emergency", val: formData.emergency, icon: "🚑" },
     { label: "Markets", val: formData.marketAccess, icon: "🛒" },
     { label: "Transport", val: formData.transport, icon: "🚌" },
   ];
@@ -484,6 +487,14 @@ export default function NeighbourlyForm() {
               icon="🔒"
               value={formData.security}
               onChange={(v) => update("security", v)}
+            />
+            <div className="divider" />
+            <StarRating
+              label="Emergency Access"
+              description="How quickly can you reach a hospital, police or fire service in an emergency?"
+              icon="🚑"
+              value={formData.emergency}
+              onChange={(v) => update("emergency", v)}
             />
             <div className="divider" />
             <StarRating

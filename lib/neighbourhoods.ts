@@ -1,5 +1,6 @@
 import connectToDatabase from "@/lib/mongodb";
 import Review from "@/models/Review";
+import { ensureAccess, getCachedAccess } from "@/lib/access";
 import type { PipelineStage } from "mongoose";
 
 import {
@@ -27,6 +28,7 @@ export interface GroupRow {
   roads: number;
   transport: number;
   market: number;
+  emergency: number | null;
   mtn: number | null;
   airtel: number | null;
   glo: number | null;
@@ -85,6 +87,7 @@ export function buildPipeline(
         roads: { $avg: "$roads" },
         transport: { $avg: "$transport" },
         market: { $avg: "$marketAccess" },
+        emergency: { $avg: "$emergency" },
         mtn: carrierAvg("mtn"),
         airtel: carrierAvg("airtel"),
         glo: carrierAvg("glo"),
@@ -142,6 +145,8 @@ export function toSummary(row: GroupRow): NeighbourhoodSummary {
     overall,
     carriers,
     bestCarrier: best?.label ?? null,
+    emergencyRating: row.emergency == null ? null : round1(row.emergency),
+    access: null,
     reviews: row.reviews,
     trend,
     center: row.lng != null && row.lat != null ? [row.lng, row.lat] : null,
@@ -152,6 +157,12 @@ export function toSummary(row: GroupRow): NeighbourhoodSummary {
 /** All neighbourhoods that have at least one review, best overall first. */
 export async function getNeighbourhoods(): Promise<NeighbourhoodSummary[]> {
   const list = await aggregate();
+  try {
+    const access = await getCachedAccess(list.map((n) => n.slug));
+    for (const n of list) n.access = access.get(n.slug) ?? null;
+  } catch (e) {
+    console.error("Error loading access data:", e);
+  }
   return list.sort((a, b) => b.overall - a.overall || b.reviews - a.reviews);
 }
 
@@ -187,8 +198,17 @@ export async function getNeighbourhood(
       }[]
     >();
 
+  let access = null;
+  try {
+    // Computes and caches on first view if the scripts haven't run yet.
+    access = await ensureAccess(summary);
+  } catch (e) {
+    console.error("Error computing access:", e);
+  }
+
   return {
     ...summary,
+    access,
     comments: docs.map((d) => ({
       id: String(d._id),
       comment: d.overallComment,

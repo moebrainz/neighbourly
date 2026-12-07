@@ -11,6 +11,8 @@ const ReviewSchema = new Schema(
     flooding: { type: Number, required: true },
     roads: { type: Number, required: true },
     security: { type: Number, required: true },
+    // Added in step 2; older reviews don't have it.
+    emergency: { type: Number },
     marketAccess: { type: Number, required: true },
     transport: { type: Number, required: true },
     transportCostRange: { type: String, default: "" },
