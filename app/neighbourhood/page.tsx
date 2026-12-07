@@ -11,7 +11,11 @@ export const metadata: Metadata = {
     "Compare Lagos neighbourhoods on power, security, flooding, roads, transport, markets and mobile network, rated by residents.",
 };
 
-export default async function NeighbourhoodPage() {
+export default async function NeighbourhoodPage({
+  searchParams,
+}: {
+  searchParams: { for?: string };
+}) {
   let neighbourhoods: NeighbourhoodSummary[] = [];
   let loadError = false;
   try {
@@ -25,6 +29,7 @@ export default async function NeighbourhoodPage() {
     <NeighbourhoodDashboard
       neighbourhoods={neighbourhoods}
       loadError={loadError}
+      initialProfile={searchParams.for ?? null}
     />
   );
 }

@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import LagosMap, { type MapHighlight, type MapPoint } from "@/components/LagosMap";
+import { PROFILES, getProfile, profileScore, type Profile } from "@/lib/profiles";
 import { LAGOS_BOUNDS } from "@/lib/lagos";
 import {
   MIN_RELIABLE_REVIEWS,
@@ -33,9 +35,15 @@ const CATEGORIES: Category[] = [
 
 // Places a neighbourhood on the schematic map using the average location of
 // its reviews. Returns null when no review came with a location.
+// Where to put an area on the map: the average location of its reviews, or
+// failing that the point found when its emergency access was computed.
+const areaCenter = (n: Neighborhood): [number, number] | null =>
+  n.center ?? n.access?.center ?? null;
+
 const mapPosition = (n: Neighborhood): { x: number; y: number } | null => {
-  if (!n.center) return null;
-  const [lng, lat] = n.center;
+  const c = areaCenter(n);
+  if (!c) return null;
+  const [lng, lat] = c;
   const { west, east, south, north } = LAGOS_BOUNDS;
   const x = ((lng - west) / (east - west)) * 100;
   const y = ((north - lat) / (north - south)) * 100;
@@ -49,8 +57,12 @@ const trendDir = (t: number | null): "up" | "down" | "flat" =>
   t == null || t === 0 ? "flat" : t > 0 ? "up" : "down";
 
 // Null means there is no data yet for that category (shown as "–").
-const getScore = (n: Neighborhood, cat: string): number | null => {
-  if (cat === "all") return n.overall;
+const getScore = (
+  n: Neighborhood,
+  cat: string,
+  profile: Profile | null = null,
+): number | null => {
+  if (cat === "all") return profile ? profileScore(n, profile) : n.overall;
   if (cat === "emergency")
     return n.access?.emergencyScore ?? n.emergencyRating ?? null;
   if (cat === "amenities") return n.access?.amenityScore ?? null;
@@ -187,16 +199,42 @@ const RadarChart = ({ scores }: RadarChartProps) => {
 interface DashboardProps {
   neighbourhoods: Neighborhood[];
   loadError?: boolean;
+  /** "Best for" view to start with, from the ?for= URL parameter. */
+  initialProfile?: string | null;
 }
 
 export default function NeighbourhoodDashboard({
   neighbourhoods: NEIGHBORHOODS,
   loadError = false,
+  initialProfile = null,
 }: DashboardProps) {
   const [activeCategory, setActiveCategory] = useState<string>("all");
-  const [selected, setSelected] = useState<Neighborhood | null>(
-    NEIGHBORHOODS[0] ?? null,
+  const [profile, setProfileState] = useState<Profile | null>(
+    getProfile(initialProfile),
   );
+  const scoreOf = (n: Neighborhood) => getScore(n, activeCategory, profile);
+  const [selected, setSelected] = useState<Neighborhood | null>(() => {
+    const p = getProfile(initialProfile);
+    if (!p) return NEIGHBORHOODS[0] ?? null;
+    return (
+      [...NEIGHBORHOODS].sort((a, b) => profileScore(b, p) - profileScore(a, p))[0] ??
+      null
+    );
+  });
+
+  const setProfile = (p: Profile | null) => {
+    setProfileState(p);
+    setActiveCategory("all");
+    // Pick the best area for this view and keep the URL shareable.
+    const best = [...NEIGHBORHOODS].sort(
+      (a, b) => (getScore(b, "all", p) ?? -1) - (getScore(a, "all", p) ?? -1),
+    )[0];
+    if (best) setSelected(best);
+    const url = new URL(window.location.href);
+    if (p) url.searchParams.set("for", p.id);
+    else url.searchParams.delete("for");
+    window.history.replaceState(null, "", url);
+  };
   const [hoveredNeighborhood, setHoveredNeighborhood] = useState<
     string | null
   >(null);
@@ -209,9 +247,44 @@ export default function NeighbourhoodDashboard({
       n.lga.toLowerCase().includes(searchQuery.toLowerCase()),
   ).sort((a, b) =>
     sortBy === "score"
-      ? (getScore(b, activeCategory) ?? -1) - (getScore(a, activeCategory) ?? -1)
+      ? (scoreOf(b) ?? -1) - (scoreOf(a) ?? -1)
       : b.reviews - a.reviews,
   );
+
+  const mapPoints: MapPoint[] = NEIGHBORHOODS.flatMap((n) => {
+    const center = areaCenter(n);
+    if (!center) return [];
+    const score = scoreOf(n);
+    return [
+      {
+        slug: n.slug,
+        name: n.name,
+        reviews: n.reviews,
+        center,
+        score,
+        color: score == null ? NO_DATA_COLOR : scoreColor(score),
+      },
+    ];
+  });
+
+  // The selected area's nearest emergency centres, shown on the map.
+  const highlights: MapHighlight[] = useMemo(() => {
+    const nearest = selected?.access?.nearest;
+    if (!nearest) return [];
+    return EMERGENCY_CATEGORIES.flatMap((c) => {
+      const p = nearest[c];
+      return p?.coords
+        ? [
+            {
+              key: c,
+              icon: PLACE_LABELS[c].icon,
+              label: `${p.name} · ${p.driveMinutes} min`,
+              coords: p.coords,
+            },
+          ]
+        : [];
+    });
+  }, [selected]);
 
   const totalReviews = NEIGHBORHOODS.reduce((s, n) => s + n.reviews, 0);
   const topBy = (fn: (n: Neighborhood) => number) =>
@@ -247,6 +320,28 @@ export default function NeighbourhoodDashboard({
             />
           </div>
 
+          <div className="dash-profile-block">
+            <span className="dash-sort-label">Best for</span>
+            <div className="dash-profile-row">
+              <button
+                className={`dash-sort-btn ${profile == null ? "active" : ""}`}
+                onClick={() => setProfile(null)}
+              >
+                Everyone
+              </button>
+              {PROFILES.map((p) => (
+                <button
+                  key={p.id}
+                  className={`dash-sort-btn ${profile?.id === p.id ? "active" : ""}`}
+                  onClick={() => setProfile(p)}
+                >
+                  {p.icon} {p.label}
+                </button>
+              ))}
+            </div>
+            {profile && <p className="dash-profile-blurb">{profile.blurb}</p>}
+          </div>
+
           <div className="dash-sort-row">
             <span className="dash-sort-label">Sort</span>
             <button
@@ -278,7 +373,7 @@ export default function NeighbourhoodDashboard({
             </div>
           )}
           {filtered.map((n, idx) => {
-            const score = getScore(n, activeCategory);
+            const score = scoreOf(n);
             const color = score == null ? NO_DATA_COLOR : scoreColor(score);
             const isActive = selected?.slug === n.slug;
             return (
@@ -359,6 +454,16 @@ export default function NeighbourhoodDashboard({
           {/* MAP */}
           <div className="dash-map-panel">
             <div className="dash-map-canvas">
+              <LagosMap
+                points={mapPoints}
+                selectedSlug={selected?.slug ?? null}
+                onSelect={(slug) => {
+                  const n = NEIGHBORHOODS.find((x) => x.slug === slug);
+                  if (n) setSelected(n);
+                }}
+                highlights={highlights}
+                fallback={
+                  <>
               {/* Lagos coastline decoration */}
               <svg
                 className="dash-map-bg-svg"
@@ -408,7 +513,7 @@ export default function NeighbourhoodDashboard({
               {NEIGHBORHOODS.map((n) => {
                 const pos = mapPosition(n);
                 if (!pos) return null;
-                const score = getScore(n, activeCategory);
+                const score = scoreOf(n);
                 const color = score == null ? NO_DATA_COLOR : scoreColor(score);
                 const bg = score == null ? "rgba(102,102,102,0.15)" : scoreBg(score);
                 const isSelected = selected?.slug === n.slug;
@@ -443,6 +548,10 @@ export default function NeighbourhoodDashboard({
                 );
               })}
 
+                  </>
+                }
+              />
+
               {/* Legend */}
               <div className="dash-map-legend">
                 {[
@@ -462,8 +571,9 @@ export default function NeighbourhoodDashboard({
               </div>
 
               <div className="dash-map-category-badge">
-                {CATEGORIES.find((c) => c.id === activeCategory)?.icon}{" "}
-                {CATEGORIES.find((c) => c.id === activeCategory)?.label}
+                {activeCategory === "all" && profile
+                  ? `${profile.icon} Best for: ${profile.label}`
+                  : `${CATEGORIES.find((c) => c.id === activeCategory)?.icon} ${CATEGORIES.find((c) => c.id === activeCategory)?.label}`}
               </div>
             </div>
           </div>
@@ -499,6 +609,12 @@ export default function NeighbourhoodDashboard({
                         ? `↑ +${selected.trend.toFixed(1)}`
                         : `↓ ${selected.trend.toFixed(1)}`}{" "}
                     this month
+                  </span>
+                )}
+                {profile && (
+                  <span className="dash-meta-chip">
+                    {profile.icon} {profile.label}:{" "}
+                    {profileScore(selected, profile).toFixed(1)}/5
                   </span>
                 )}
                 {selected.reviews < MIN_RELIABLE_REVIEWS && (

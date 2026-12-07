@@ -54,6 +54,8 @@ export interface NearestPlace {
   driveMinutes: number;
   /** True when drive time was estimated from distance, not from Mapbox. */
   estimated: boolean;
+  /** [lng, lat] of the place. Missing in results cached before step 3. */
+  coords?: [number, number];
 }
 
 export interface AccessInfo {

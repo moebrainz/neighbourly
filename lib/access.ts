@@ -143,6 +143,7 @@ export async function computeAccessAt(center: [number, number]) {
         distanceKm: Math.round(c.distanceKm * 10) / 10,
         driveMinutes: m ?? estimateDriveMinutes(c.distanceKm),
         estimated: m == null,
+        coords: c.coords,
       };
       if (!best || place.driveMinutes < best.driveMinutes) best = place;
     });

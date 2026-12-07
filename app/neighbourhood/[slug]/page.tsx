@@ -16,6 +16,7 @@ import {
   PLACE_LABELS,
 } from "@/lib/placeCategories";
 import { minutesToScore } from "@/lib/scoring";
+import { PROFILES, profileScore } from "@/lib/profiles";
 
 export const dynamic = "force-dynamic";
 
@@ -101,6 +102,33 @@ export default async function NeighbourhoodDetailPage({
             </span>
           )}
           <span className="nb-chip">Last review {formatDate(n.lastReviewAt)}</span>
+        </div>
+
+        <h2 className="nb-section-title">Best for</h2>
+        <div className="nb-grid">
+          {PROFILES.map((p) => {
+            const v = profileScore(n, p);
+            return (
+              <Link
+                key={p.id}
+                href={`/neighbourhood?for=${p.id}`}
+                className="nb-tile nb-tile-link"
+              >
+                <div className="nb-tile-label">
+                  <span>
+                    {p.icon} {p.label}
+                  </span>
+                  <span className="nb-tile-score" style={{ color: scoreColor(v) }}>
+                    {v.toFixed(1)}
+                  </span>
+                </div>
+                <div className="nb-bar">
+                  <div style={{ width: `${(v / 5) * 100}%`, background: scoreColor(v) }} />
+                </div>
+                <div className="nb-tile-note">{p.blurb}</div>
+              </Link>
+            );
+          })}
         </div>
 
         <h2 className="nb-section-title">Scores</h2>

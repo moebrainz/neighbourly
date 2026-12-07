@@ -8,6 +8,7 @@ const NearestSchema = new Schema(
     distanceKm: Number,
     driveMinutes: Number,
     estimated: Boolean,
+    coords: { type: [Number], default: undefined },
   },
   { _id: false },
 );
