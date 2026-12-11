@@ -11,7 +11,7 @@ export default function Footer() {
           NeighbourlyNG
         </Link>
         <div className="footer-links">
-          <Link href="/form">Map</Link>
+          <Link href="/neighbourhood">Map</Link>
           <Link href="/form">Submit Review</Link>
           <Link href="#">API Docs</Link>
           <Link href="#">GitHub</Link>

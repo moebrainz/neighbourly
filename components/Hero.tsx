@@ -54,11 +54,11 @@ export default function Hero() {
         </div>
         <div className="hero-stats">
           <div className="stat">
-            <span className="stat-num">8</span>
+            <span className="stat-num">9</span>
             <span className="stat-label">Rating Categories</span>
           </div>
           <div className="stat">
-            <span className="stat-num">20+</span>
+            <span className="stat-num">20</span>
             <span className="stat-label">LGAs Covered</span>
           </div>
           <div className="stat">

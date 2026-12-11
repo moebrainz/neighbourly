@@ -28,8 +28,9 @@ export interface NeighbourhoodSummary {
   slug: string;
   name: string;
   lga: string;
-  scores: NeighbourhoodScores;
-  overall: number;
+  /** Null for a listed area that nobody has reviewed yet. */
+  scores: NeighbourhoodScores | null;
+  overall: number | null;
   /** Average rating per carrier, or null where nobody rated it. */
   carriers: Record<CarrierKey, number | null>;
   bestCarrier: string | null;
@@ -42,7 +43,7 @@ export interface NeighbourhoodSummary {
   trend: number | null;
   /** Average [lng, lat] of reviews that came with a location, if any. */
   center: [number, number] | null;
-  lastReviewAt: string;
+  lastReviewAt: string | null;
 }
 
 export interface ReviewComment {
