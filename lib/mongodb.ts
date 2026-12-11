@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import dns from "node:dns";
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
@@ -20,6 +21,10 @@ async function connectToDatabase() {
     );
   }
 
+  if (MONGODB_URI.startsWith("mongodb+srv://")) {
+    dns.setServers(["1.1.1.1", "8.8.8.8"]);
+  }
+
   if (cached.conn) {
     return cached.conn;
   }
@@ -33,7 +38,7 @@ async function connectToDatabase() {
       return m;
     });
   }
-  
+
   try {
     cached.conn = await cached.promise;
   } catch (e) {
