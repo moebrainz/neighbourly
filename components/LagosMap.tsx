@@ -163,5 +163,11 @@ export default function LagosMap({
   }, [selectedSlug, highlights, ready]);
 
   if (failed) return <>{fallback}</>;
-  return <div ref={container} className="mb-map" />;
+  // Mapbox's own CSS sets `position: relative` on the element it draws into,
+  // so the sizing lives on a wrapper: the inner element just fills it.
+  return (
+    <div className="mb-map">
+      <div ref={container} className="mb-map-inner" />
+    </div>
+  );
 }
