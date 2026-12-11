@@ -321,14 +321,16 @@ body {
 /* FLOATING MAP CARD */
 .hero-visual {
   position: absolute;
-  right: -10px;
-  top: 30%;
+  right: 40px;
+  top: 27%;
   transform: translateY(-44%);
   width: 450px;
   animation: fadeUp 0.7s 0.35s ease both;
 }
 
-@media (max-width: 1100px) {
+/* The headline is ~1050px wide at full size, so the card only fits beside
+   it on screens about 1900px and wider. */
+@media (max-width: 1899px) {
   .hero-visual {
     display: none;
   }
@@ -707,7 +709,7 @@ body {
 
 .categories-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 2px;
   margin-top: 48px;
   border-radius: var(--radius-lg);
@@ -1015,8 +1017,11 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
   flex: 1;
+  min-width: 0;
+  height: 100%;
 }
 
 .bar-col {
@@ -2008,7 +2013,8 @@ body {
   font-family: "DM Sans", sans-serif;
   font-size: 14px;
   font-weight: 500;
-  color: #666;
+  color: #e0ded8;
+  text-decoration: none;
   cursor: pointer;
   transition: all 0.15s;
 }
@@ -2483,7 +2489,8 @@ body {
   overflow: hidden;
 }
 
-/* MAP */
+/* MAP (old prototype; .map-pin, .map-legend, .legend-item and .legend-dot
+   removed because they overrode the landing hero card) */
 .map-panel {
   position: relative;
   overflow: hidden;
@@ -2503,23 +2510,7 @@ body {
   height: 100%;
 }
 
-.map-pin {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  border: 1.5px solid;
-  border-radius: 6px;
-  padding: 4px 8px;
-  cursor: pointer;
-  transition: all 0.2s;
-  backdrop-filter: blur(4px);
-  z-index: 2;
-}
 
-.map-pin:hover,
-.pin-hovered {
-  transform: translate(-50%, -50%) scale(1.15);
-  z-index: 10;
-}
 
 .pin-selected {
   transform: translate(-50%, -50%) scale(1.2);
@@ -2564,35 +2555,8 @@ body {
   color: #666;
 }
 
-.map-legend {
-  position: absolute;
-  bottom: 16px;
-  left: 16px;
-  background: rgba(17, 17, 16, 0.88);
-  border: 1px solid #2a2a26;
-  border-radius: 8px;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  backdrop-filter: blur(6px);
-}
 
-.legend-item {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-family: "DM Mono", monospace;
-  font-size: 11px;
-  color: #888;
-}
 
-.legend-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  flex-shrink: 0;
-}
 
 .map-category-badge {
   position: absolute;
@@ -4134,4 +4098,42 @@ body {
 
 .nb-unreviewed .nb-btn {
   display: inline-block;
+}
+
+
+/* LANDING: phone layout fixes */
+@media (max-width: 600px) {
+  .hero-headline {
+    /* Small enough that "neighbourhood." fits on one line. */
+    font-size: clamp(22px, 7vw, 44px);
+  }
+
+  .hero-stats {
+    flex-wrap: wrap;
+    gap: 20px 28px;
+  }
+
+  .categories-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-bars {
+    gap: 4px;
+  }
+
+  .bar-label {
+    font-size: 7px;
+    letter-spacing: 0;
+  }
+}
+
+.bar-col-empty {
+  background: var(--surface2) !important;
+}
+
+.data-card-note {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-top: 12px;
+  line-height: 1.5;
 }

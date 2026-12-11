@@ -13,8 +13,8 @@ export default function CTASection() {
           <em>Start knowing.</em>
         </h2>
         <p className="cta-sub">
-          Join thousands of Lagos renters making smarter housing decisions — or
-          contribute your own neighbourhood knowledge to the platform.
+          Compare Lagos neighbourhoods before you move, buy or open a business,
+          or share what it's really like where you live.
         </p>
         <div className="cta-actions">
           <Link href="/neighbourhood" className="btn-light">

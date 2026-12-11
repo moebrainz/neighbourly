@@ -20,9 +20,8 @@ export default function HowItWorks() {
               Residents submit structured ratings
             </div>
             <div className="step-desc">
-              A mobile-first, multi-step form walks you through each category.
-              One review per neighbourhood per 90 days prevents spam and keeps
-              data fresh.
+              A short, mobile-first form walks residents through each category,
+              from power and flooding to which mobile network actually works.
             </div>
             <div className="step-visual">
               <div className="form-preview">
@@ -75,11 +74,11 @@ export default function HowItWorks() {
             <div className="step-num" data-n="2">
               Step two
             </div>
-            <div className="step-title">Scores aggregate into heatmaps</div>
+            <div className="step-title">Scores combine with map data</div>
             <div className="step-desc">
-              MongoDB geospatial queries compute averages across bounding boxes.
-              Leaflet.js renders choropleth heatmaps filterable by category and
-              score threshold.
+              Ratings are averaged per neighbourhood and placed on a live map,
+              alongside drive times to emergency services and nearby amenities
+              from OpenStreetMap and Mapbox.
             </div>
             <div className="step-visual">
               <div className="mini-map">
@@ -95,11 +94,11 @@ export default function HowItWorks() {
             <div className="step-num" data-n="3">
               Step three
             </div>
-            <div className="step-title">Renters make informed decisions</div>
+            <div className="step-title">You make an informed decision</div>
             <div className="step-desc">
-              Neighborhood profile pages show full scorecards, review history,
-              and trend over time — enabling data-driven decisions, for the
-              first time, without estate agents.
+              Each neighbourhood page shows its scores, what residents say and
+              how it ranks for relocating, buying a home or opening a business,
+              without relying on estate agents.
             </div>
             <div className="step-visual">
               <div className="mini-scorecard">
