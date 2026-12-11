@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "NeighbourlyNG - Rate Your Neighborhood",
-  description: "Help Lagos renters make smarter housing decisions",
+  description:
+    "Compare Lagos neighbourhoods on safety, power, flooding, emergency access, amenities and mobile network before you move, buy or open a business.",
+  openGraph: {
+    siteName: "NeighbourlyNG",
+    type: "website",
+    locale: "en_NG",
+  },
 };
 
 export default function RootLayout({

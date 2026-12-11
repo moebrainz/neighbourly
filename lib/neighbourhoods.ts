@@ -1,6 +1,7 @@
 import connectToDatabase from "@/lib/mongodb";
 import Review from "@/models/Review";
 import { ensureAccess, getCachedAccess } from "@/lib/access";
+import { SEED_AREAS } from "@/lib/seedAreas";
 import type { PipelineStage } from "mongoose";
 
 import {
@@ -154,16 +155,58 @@ export function toSummary(row: GroupRow): NeighbourhoodSummary {
   };
 }
 
-/** All neighbourhoods that have at least one review, best overall first. */
+/** A listed area that has no reviews yet. */
+function emptySummary(seed: (typeof SEED_AREAS)[number]): NeighbourhoodSummary {
+  return {
+    slug: slugify(seed.name, seed.lga),
+    name: seed.name,
+    lga: seed.lga,
+    scores: null,
+    overall: null,
+    carriers: { mtn: null, airtel: null, glo: null, mobile9: null },
+    bestCarrier: null,
+    emergencyRating: null,
+    access: null,
+    reviews: 0,
+    trend: null,
+    center: seed.center,
+    lastReviewAt: null,
+  };
+}
+
+/**
+ * Adds the seed areas to the reviewed ones. A seed that already has reviews
+ * keeps its review data and only lends its map position if reviews had none.
+ */
+export function withSeeds(reviewed: NeighbourhoodSummary[]): NeighbourhoodSummary[] {
+  const bySlug = new Map(reviewed.map((n) => [n.slug, n]));
+  for (const seed of SEED_AREAS) {
+    const slug = slugify(seed.name, seed.lga);
+    const existing = bySlug.get(slug);
+    if (!existing) bySlug.set(slug, emptySummary(seed));
+    else if (!existing.center) existing.center = seed.center;
+  }
+  return Array.from(bySlug.values());
+}
+
+/**
+ * All neighbourhoods: those with reviews (best overall first), then listed
+ * areas nobody has reviewed yet.
+ */
 export async function getNeighbourhoods(): Promise<NeighbourhoodSummary[]> {
-  const list = await aggregate();
+  const list = withSeeds(await aggregate());
   try {
     const access = await getCachedAccess(list.map((n) => n.slug));
     for (const n of list) n.access = access.get(n.slug) ?? null;
   } catch (e) {
     console.error("Error loading access data:", e);
   }
-  return list.sort((a, b) => b.overall - a.overall || b.reviews - a.reviews);
+  return list.sort(
+    (a, b) =>
+      (b.overall ?? -1) - (a.overall ?? -1) ||
+      b.reviews - a.reviews ||
+      a.name.localeCompare(b.name),
+  );
 }
 
 function escapeRegex(s: string) {
@@ -174,11 +217,11 @@ function escapeRegex(s: string) {
 export async function getNeighbourhood(
   slug: string,
 ): Promise<NeighbourhoodDetail | null> {
-  const all = await aggregate();
+  const all = withSeeds(await aggregate());
   const summary = all.find((n) => n.slug === slug);
   if (!summary) return null;
 
-  const docs = await Review.find({
+  const docs = summary.reviews === 0 ? [] : await Review.find({
     lga: summary.lga,
     estate: { $regex: `^\\s*${escapeRegex(summary.name)}\\s*$`, $options: "i" },
     overallComment: { $nin: ["", null] },

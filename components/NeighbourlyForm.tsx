@@ -64,6 +64,17 @@ export default function NeighbourlyForm() {
         // ignore parse error
       }
     }
+    // Links like /form?estate=Yaba&lga=Lagos%20Mainland (from an area page)
+    // start a review for that area.
+    const params = new URLSearchParams(window.location.search);
+    const estate = params.get("estate");
+    const lga = params.get("lga");
+    if (estate && lga && (LGAS as readonly string[]).includes(lga)) {
+      // Start fresh: a saved draft may be for a different area.
+      setFormData({ ...initialFormData, estate: estate.slice(0, 120), lga });
+      setStep(1);
+      return;
+    }
     const savedStep = localStorage.getItem("neighbourlyFormStep");
     if (savedStep) {
       const parsed = parseInt(savedStep, 10);

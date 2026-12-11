@@ -79,14 +79,20 @@ export const getProfile = (id: string | null | undefined) =>
 export function factorValue(n: NeighbourhoodSummary, key: FactorKey): number | null {
   if (key === "emergency") return n.access?.emergencyScore ?? n.emergencyRating ?? null;
   if (key === "amenities") return n.access?.amenityScore ?? null;
-  return n.scores[key] ?? null;
+  return n.scores?.[key] ?? null;
 }
 
 /**
  * Weighted 1–5 score for a profile. Factors with no data are left out and the
  * remaining weights scaled up, so an area isn't punished for missing data.
+ * Null if the area has no resident reviews (one or two map-derived factors
+ * alone would make an unreviewed area look better or worse than it is).
  */
-export function profileScore(n: NeighbourhoodSummary, profile: Profile): number {
+export function profileScore(
+  n: NeighbourhoodSummary,
+  profile: Profile,
+): number | null {
+  if (!n.scores) return null;
   let total = 0;
   let weight = 0;
   for (const [key, w] of Object.entries(profile.weights)) {

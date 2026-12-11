@@ -56,7 +56,10 @@ export async function generateMetadata({
   if (!n) return { title: "Neighbourhood not found | NeighbourlyNG" };
   return {
     title: `${n.name}, ${n.lga}: living there, rated by residents | NeighbourlyNG`,
-    description: `${n.name} in ${n.lga} LGA scores ${n.overall.toFixed(1)}/5 from ${n.reviews} resident review${n.reviews === 1 ? "" : "s"}: power ${n.scores.power}, security ${n.scores.security}, flooding ${n.scores.flooding}, network ${n.scores.network}.`,
+    description:
+      n.scores && n.overall != null
+        ? `${n.name} in ${n.lga} LGA scores ${n.overall.toFixed(1)}/5 from ${n.reviews} resident review${n.reviews === 1 ? "" : "s"}: power ${n.scores.power}, security ${n.scores.security}, flooding ${n.scores.flooding}, network ${n.scores.network}.`
+        : `${n.name} in ${n.lga} LGA, Lagos: drive times to the nearest hospital, police and fire station, and amenities nearby. Live there? Add the first review.`,
   };
 }
 
@@ -67,6 +70,7 @@ export default async function NeighbourhoodDetailPage({
 }) {
   const n = await load(params.slug);
   if (!n) notFound();
+  const scores = n.scores;
 
   return (
     <div className="nb-page">
@@ -80,17 +84,21 @@ export default async function NeighbourhoodDetailPage({
             <h1 className="nb-title">{n.name}</h1>
             <div className="nb-sub">{n.lga} LGA, Lagos</div>
           </div>
-          <div className="nb-overall" style={{ color: scoreColor(n.overall) }}>
-            {n.overall.toFixed(1)}
-            <small>/5</small>
-          </div>
+          {n.overall != null && (
+            <div className="nb-overall" style={{ color: scoreColor(n.overall) }}>
+              {n.overall.toFixed(1)}
+              <small>/5</small>
+            </div>
+          )}
         </div>
 
         <div className="nb-chips">
           <span className="nb-chip">
-            {n.reviews} review{n.reviews === 1 ? "" : "s"}
+            {n.reviews === 0
+              ? "Not reviewed yet"
+              : `${n.reviews} review${n.reviews === 1 ? "" : "s"}`}
           </span>
-          {n.reviews < MIN_RELIABLE_REVIEWS && (
+          {n.reviews > 0 && n.reviews < MIN_RELIABLE_REVIEWS && (
             <span className="nb-chip nb-chip-warn">
               Few reviews so far, scores may change
             </span>
@@ -101,13 +109,17 @@ export default async function NeighbourhoodDetailPage({
               {n.trend.toFixed(1)} in the last 30 days
             </span>
           )}
-          <span className="nb-chip">Last review {formatDate(n.lastReviewAt)}</span>
+          {n.lastReviewAt && (
+            <span className="nb-chip">Last review {formatDate(n.lastReviewAt)}</span>
+          )}
         </div>
 
+        {scores ? (
+          <>
         <h2 className="nb-section-title">Best for</h2>
         <div className="nb-grid">
           {PROFILES.map((p) => {
-            const v = profileScore(n, p);
+            const v = profileScore(n, p) ?? 0;
             return (
               <Link
                 key={p.id}
@@ -134,7 +146,7 @@ export default async function NeighbourhoodDetailPage({
         <h2 className="nb-section-title">Scores</h2>
         <div className="nb-grid">
           {SCORE_KEYS.map((key) => {
-            const v = n.scores[key];
+            const v = scores[key];
             const meta = LABELS[key];
             return (
               <div key={key} className="nb-tile">
@@ -156,6 +168,21 @@ export default async function NeighbourhoodDetailPage({
             );
           })}
         </div>
+
+          </>
+        ) : (
+          <div className="nb-unreviewed">
+            <p>
+              Nobody has reviewed {n.name} yet, so there are no resident scores
+              for power, security, flooding, roads, transport, markets or mobile
+              network. The emergency access and amenities below come from map
+              data.
+            </p>
+            <Link href={`/form?estate=${encodeURIComponent(n.name)}&lga=${encodeURIComponent(n.lga)}`} className="nb-btn">
+              + Be the first to review {n.name}
+            </Link>
+          </div>
+        )}
 
         <h2 className="nb-section-title">Emergency access</h2>
         {n.access ? (
@@ -297,7 +324,7 @@ export default async function NeighbourhoodDetailPage({
         )}
 
         <div className="nb-actions">
-          <Link href="/form" className="nb-btn">
+          <Link href={`/form?estate=${encodeURIComponent(n.name)}&lga=${encodeURIComponent(n.lga)}`} className="nb-btn">
             + Review {n.name}
           </Link>
           <Link href="/neighbourhood" className="nb-btn nb-btn-ghost">

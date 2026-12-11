@@ -66,7 +66,7 @@ const getScore = (
   if (cat === "emergency")
     return n.access?.emergencyScore ?? n.emergencyRating ?? null;
   if (cat === "amenities") return n.access?.amenityScore ?? null;
-  return n.scores[cat as keyof NeighbourhoodScores] ?? null;
+  return n.scores?.[cat as keyof NeighbourhoodScores] ?? null;
 };
 
 const NO_DATA_COLOR = "#666";
@@ -217,7 +217,9 @@ export default function NeighbourhoodDashboard({
     const p = getProfile(initialProfile);
     if (!p) return NEIGHBORHOODS[0] ?? null;
     return (
-      [...NEIGHBORHOODS].sort((a, b) => profileScore(b, p) - profileScore(a, p))[0] ??
+      [...NEIGHBORHOODS].sort(
+        (a, b) => (profileScore(b, p) ?? -1) - (profileScore(a, p) ?? -1),
+      )[0] ??
       null
     );
   });
@@ -287,15 +289,23 @@ export default function NeighbourhoodDashboard({
   }, [selected]);
 
   const totalReviews = NEIGHBORHOODS.reduce((s, n) => s + n.reviews, 0);
-  const topBy = (fn: (n: Neighborhood) => number) =>
-    [...NEIGHBORHOODS].sort((a, b) => fn(b) - fn(a))[0];
+  // The stats bar only covers areas that residents have reviewed.
+  const reviewed = NEIGHBORHOODS.flatMap((n) =>
+    n.scores && n.overall != null
+      ? [{ ...n, scores: n.scores, overall: n.overall }]
+      : [],
+  );
+  type Reviewed = (typeof reviewed)[number];
+  const topBy = (fn: (n: Reviewed) => number) =>
+    [...reviewed].sort((a, b) => fn(b) - fn(a))[0];
   const topNeighborhood = topBy((n) => n.overall);
   const mostReviewed = topBy((n) => n.reviews);
   const bestPower = topBy((n) => n.scores.power);
   const safest = topBy((n) => n.scores.security);
-  const lagosAverage = NEIGHBORHOODS.length
-    ? NEIGHBORHOODS.reduce((s, n) => s + n.overall, 0) / NEIGHBORHOODS.length
+  const lagosAverage = reviewed.length
+    ? reviewed.reduce((s, n) => s + n.overall, 0) / reviewed.length
     : 0;
+  const selScores = selected?.scores ?? null;
 
   return (
     <div className="dashboard-container">
@@ -588,16 +598,27 @@ export default function NeighbourhoodDashboard({
                 </div>
                 <div
                   className="dash-detail-overall"
-                  style={{ color: scoreColor(selected.overall) }}
+                  style={{
+                    color:
+                      selected.overall == null
+                        ? NO_DATA_COLOR
+                        : scoreColor(selected.overall),
+                  }}
                 >
-                  {selected.overall.toFixed(1)}
-                  <span className="dash-detail-outof">/5</span>
+                  {selected.overall == null ? null : (
+                    <>
+                      {selected.overall.toFixed(1)}
+                      <span className="dash-detail-outof">/5</span>
+                    </>
+                  )}
                 </div>
               </div>
 
               <div className="dash-detail-meta-row">
                 <span className="dash-meta-chip">
-                  {selected.reviews} reviews
+                  {selected.reviews === 0
+                    ? "Not reviewed yet"
+                    : `${selected.reviews} review${selected.reviews === 1 ? "" : "s"}`}
                 </span>
                 {selected.trend != null && (
                   <span
@@ -611,13 +632,13 @@ export default function NeighbourhoodDashboard({
                     this month
                   </span>
                 )}
-                {profile && (
+                {profile && profileScore(selected, profile) != null && (
                   <span className="dash-meta-chip">
                     {profile.icon} {profile.label}:{" "}
-                    {profileScore(selected, profile).toFixed(1)}/5
+                    {profileScore(selected, profile)!.toFixed(1)}/5
                   </span>
                 )}
-                {selected.reviews < MIN_RELIABLE_REVIEWS && (
+                {selected.reviews > 0 && selected.reviews < MIN_RELIABLE_REVIEWS && (
                   <span className="dash-meta-chip">Few reviews so far</span>
                 )}
                 {selected.bestCarrier && (
@@ -627,10 +648,12 @@ export default function NeighbourhoodDashboard({
                 )}
               </div>
 
+              {selScores ? (
+                <>
               <div className="dash-radar-row">
-                <RadarChart scores={selected.scores} />
+                <RadarChart scores={selScores} />
                 <div className="dash-radar-legend">
-                  {Object.entries(selected.scores).map(([key, val]) => (
+                  {Object.entries(selScores).map(([key, val]) => (
                     <div key={key} className="dash-radar-item">
                       <span className="dash-radar-key">
                         {key.slice(0, 4).toUpperCase()}
@@ -651,7 +674,7 @@ export default function NeighbourhoodDashboard({
               </div>
 
               <div className="dash-detail-scores">
-                {Object.entries(selected.scores).map(([key, val]) => {
+                {Object.entries(selScores).map(([key, val]) => {
                   const cat = CATEGORIES.find((c) => c.id === key);
                   return (
                     <div
@@ -690,6 +713,20 @@ export default function NeighbourhoodDashboard({
                   );
                 })}
               </div>
+
+                </>
+              ) : (
+                <div className="dash-unreviewed">
+                  Nobody has reviewed {selected.name} yet, so there are no
+                  resident scores for power, security, flooding and the rest.
+                  The emergency access and amenities below come from map data.
+                  <Link
+                    href={`/form?estate=${encodeURIComponent(selected.name)}&lga=${encodeURIComponent(selected.lga)}`}
+                  >
+                    Be the first to review it →
+                  </Link>
+                </div>
+              )}
 
               <div className="dash-access-box">
                 <div className="dash-access-title">🚑 Emergency access</div>
@@ -740,7 +777,7 @@ export default function NeighbourhoodDashboard({
               >
                 View full details for {selected.name} →
               </Link>
-              <Link href="/form" className="dash-review-cta dash-review-cta-ghost">
+              <Link href={`/form?estate=${encodeURIComponent(selected.name)}&lga=${encodeURIComponent(selected.lga)}`} className="dash-review-cta dash-review-cta-ghost">
                 + Submit a Review for {selected.name}
               </Link>
             </div>
@@ -748,7 +785,7 @@ export default function NeighbourhoodDashboard({
         </div>
 
         {/* BOTTOM STATS BAR */}
-        {NEIGHBORHOODS.length > 0 && (
+        {reviewed.length > 0 && (
           <div className="dash-stats-bar">
             <div className="dash-stat-card">
               <div className="dash-stat-label">Top Rated (Overall)</div>

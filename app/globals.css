@@ -4093,3 +4093,40 @@ body {
 .nb-tile-link:hover {
   border-color: var(--border-strong);
 }
+
+.dash-unreviewed {
+  border: 1px dashed #d8d4cb;
+  border-radius: 10px;
+  padding: 16px;
+  margin: 16px 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #3a3935;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dash-unreviewed a {
+  color: #1a6b3c;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nb-unreviewed {
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 20px;
+}
+
+.nb-unreviewed p {
+  margin: 0 0 14px;
+  line-height: 1.55;
+  font-size: 14px;
+  color: var(--ink2);
+}
+
+.nb-unreviewed .nb-btn {
+  display: inline-block;
+}
