@@ -4025,6 +4025,10 @@ body {
 .mb-map {
   position: absolute;
   inset: 0;
+  /* mapbox-gl.css sets .mapboxgl-map { position: relative }, which cancels
+     the inset sizing above, so give the container an explicit size. */
+  width: 100%;
+  height: 100%;
 }
 
 .mb-pin {
