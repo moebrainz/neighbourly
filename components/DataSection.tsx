@@ -1,16 +1,58 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import type { NeighbourhoodSummary } from "@/lib/neighbourhoodTypes";
+
+type Bar = { label: string; value: number | null; color: string };
+
+const BAR_DEFS: {
+  label: string;
+  color: string;
+  get: (n: NeighbourhoodSummary) => number | null;
+}[] = [
+  { label: "Power", color: "var(--data1)", get: (n) => n.scores?.power ?? null },
+  { label: "Security", color: "var(--data1)", get: (n) => n.scores?.security ?? null },
+  { label: "Flood", color: "var(--data3)", get: (n) => n.scores?.flooding ?? null },
+  { label: "Roads", color: "#D97706", get: (n) => n.scores?.roads ?? null },
+  { label: "Market", color: "var(--data1)", get: (n) => n.scores?.market ?? null },
+  { label: "Transport", color: "var(--data2)", get: (n) => n.scores?.transport ?? null },
+  { label: "Network", color: "var(--data4)", get: (n) => n.scores?.network ?? null },
+  {
+    label: "Emergency",
+    color: "var(--data3)",
+    get: (n) => n.access?.emergencyScore ?? n.emergencyRating ?? null,
+  },
+  { label: "Amenities", color: "var(--data2)", get: (n) => n.access?.amenityScore ?? null },
+];
+
+// Lagos-wide averages, one bar per category, from the live neighbourhood data.
+function averages(list: NeighbourhoodSummary[]): Bar[] {
+  return BAR_DEFS.map((d) => {
+    const vals = list.map(d.get).filter((v): v is number => v != null);
+    return {
+      label: d.label,
+      color: d.color,
+      value: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null,
+    };
+  });
+}
+
 export default function DataSection() {
-  const barData = [
-    { label: "Power", height: "72%", color: "var(--data1)" },
-    { label: "Security", height: "85%", color: "var(--data1)" },
-    { label: "Flood", height: "42%", color: "var(--data3)" },
-    { label: "Roads", height: "60%", color: "#D97706" },
-    { label: "Market", height: "78%", color: "var(--data1)" },
-    { label: "Transport", height: "65%", color: "var(--data2)" },
-    { label: "Network", height: "56%", color: "var(--data4)" },
-    { label: "Water", height: "48%", color: "var(--data3)" },
-  ];
+  const [barData, setBarData] = useState<Bar[]>(
+    BAR_DEFS.map((d) => ({ label: d.label, color: d.color, value: null })),
+  );
+  const [reviews, setReviews] = useState<number | null>(null);
+
+  useEffect(() => {
+    fetch("/api/neighbourhoods")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body) => {
+        const list: NeighbourhoodSummary[] = body?.data ?? [];
+        setBarData(averages(list));
+        setReviews(list.reduce((s, n) => s + n.reviews, 0));
+      })
+      .catch(() => setReviews(0));
+  }, []);
 
   return (
     <section className="data-section landing-section" id="data">
@@ -25,15 +67,20 @@ export default function DataSection() {
           {/* Bar Chart Card */}
           <div className="data-card reveal reveal-delay-1">
             <div className="data-card-label">
-              Average Score by Category — Lagos Aggregate
+              Average Score by Category — Lagos
             </div>
             <div className="chart-bars">
               {barData.map((bar, index) => (
                 <div key={index} className="bar-group">
                   <div
-                    className="bar-col"
+                    className={`bar-col ${bar.value == null ? "bar-col-empty" : ""}`}
+                    title={
+                      bar.value == null
+                        ? `${bar.label}: no data yet`
+                        : `${bar.label}: ${bar.value.toFixed(1)} / 5`
+                    }
                     style={{
-                      height: bar.height,
+                      height: `${((bar.value ?? 0) / 5) * 100}%`,
                       background: bar.color,
                       borderRadius: "4px 4px 0 0",
                     }}
@@ -42,12 +89,19 @@ export default function DataSection() {
                 </div>
               ))}
             </div>
+            <p className="data-card-note">
+              {reviews == null
+                ? "Loading live averages…"
+                : reviews === 0
+                  ? "Resident scores appear here as reviews come in. Emergency access and amenities come from map data."
+                  : `Live averages across Lagos from ${reviews.toLocaleString()} resident review${reviews === 1 ? "" : "s"}, plus map data.`}
+            </p>
           </div>
 
           {/* Radar Chart Card */}
           <div className="data-card reveal reveal-delay-2">
             <div className="data-card-label">
-              Neighbourhood Radar — Lekki Phase 1 vs. Mushin
+              Example radar — Lekki Phase 1 vs. Mushin (illustrative)
             </div>
             <div className="radar-wrap">
               <svg

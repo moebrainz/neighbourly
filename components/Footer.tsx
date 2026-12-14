@@ -13,11 +13,18 @@ export default function Footer() {
         <div className="footer-links">
           <Link href="/neighbourhood">Map</Link>
           <Link href="/form">Submit Review</Link>
-          <Link href="#">API Docs</Link>
-          <Link href="#">GitHub</Link>
-          <Link href="#">About</Link>
+          <a
+            href="https://github.com/moebrainz/neighbourly"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+          <Link href="/#about">About</Link>
         </div>
-        <span className="footer-copy">© 2025 NeighbourlyNG. Open Source.</span>
+        <span className="footer-copy">
+          © {new Date().getFullYear()} NeighbourlyNG. Open Source.
+        </span>
       </div>
     </footer>
   );

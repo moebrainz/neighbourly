@@ -13,61 +13,68 @@ export default function Categories() {
     {
       icon: "⚡",
       name: "Power Supply",
-      desc: "NEPA/PHCN reliability, hours per day, generator dependency levels.",
+      desc: "Grid (NEPA/PHCN) power hours on a typical day, rated by residents.",
       scores: [1, 1, 1, 1, 0],
     },
     {
       icon: "🛡️",
       name: "Security",
-      desc: "Street safety, patrol presence, incident frequency, estate security.",
+      desc: "How safe residents feel day and night: incidents, patrols, estate security.",
       scores: [1, 1, 1, 1, 1],
     },
     {
       icon: "🌊",
       name: "Flood Risk",
-      desc: "Rainy season impact, drainage quality, historical flood depth.",
+      desc: "How badly the area floods in the rainy season, from residents who live there.",
       scores: [1, 1, 0, 0, 0],
       scoreColor: "var(--warn)",
     },
     {
       icon: "🛣️",
       name: "Road Conditions",
-      desc: "Pothole density, commute impact, vehicle wear risk, surface quality.",
+      desc: "Potholes, road surface and how easy it is to get in and out.",
       scores: [1, 1, 1, 0, 0],
     },
     {
       icon: "🛒",
       name: "Market Access",
-      desc: "Proximity to markets, supermarkets, food vendors, daily essentials.",
+      desc: "Markets, supermarkets and food vendors close to home.",
       scores: [1, 1, 1, 1, 0],
     },
     {
       icon: "🚌",
-      name: "Transport Cost",
-      desc: "Danfo, BRT, ride-hailing accessibility and typical fare ranges.",
+      name: "Transport",
+      desc: "Danfo, BRT, okada and ride-hailing access, plus typical fares.",
       scores: [1, 1, 1, 1, 0],
     },
     {
       icon: "📶",
-      name: "Network Strength",
-      desc: "MTN, Airtel, Glo, 9mobile — per-carrier signal rating by area.",
+      name: "Mobile Network",
+      desc: "MTN, Airtel, Glo and 9mobile rated separately, so you know which SIM works.",
       scores: [1, 1, 1, 0, 0],
     },
     {
-      icon: "💧",
-      name: "Water Supply",
-      desc: "Public water access, tanker dependency, pressure consistency.",
+      icon: "🚑",
+      name: "Emergency Access",
+      desc: "Drive time to the nearest hospital, police and fire station, with traffic.",
+      scores: [1, 1, 1, 1, 0],
+    },
+    {
+      icon: "🏪",
+      name: "Amenities",
+      desc: "Pharmacies, clinics, schools, banks and filling stations within 1.5 km.",
       scores: [1, 1, 1, 0, 0],
       scoreColor: "#D97706",
     },
   ];
+
 
   return (
     <section className="categories-section landing-section" id="categories">
       <div className="container">
         <p className="section-label reveal">What we measure</p>
         <h2 className="section-title reveal reveal-delay-1">
-          8 categories. <em>Everything</em>
+          9 categories. <em>Everything</em>
           <br />
           that actually matters.
         </h2>
