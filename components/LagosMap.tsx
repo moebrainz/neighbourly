@@ -61,7 +61,7 @@ export default function LagosMap({
         mapboxgl.accessToken = TOKEN;
         const m = new mapboxgl.Map({
           container: container.current,
-          style: "mapbox://styles/mapbox/dark-v11",
+          style: "mapbox://styles/mapbox/light-v11",
           center: LAGOS_CENTER,
           zoom: 10,
           attributionControl: true,
@@ -120,9 +120,8 @@ export default function LagosMap({
       entry.el.textContent = p.score == null ? "–" : p.score.toFixed(1);
       entry.el.title = `${p.name} · ${p.reviews} review${p.reviews === 1 ? "" : "s"}`;
       entry.el.setAttribute("aria-label", `${p.name}, score ${entry.el.textContent}`);
-      entry.el.style.borderColor = p.color;
-      entry.el.style.color = isSelected ? "#1a1a18" : p.color;
-      entry.el.style.background = isSelected ? p.color : "rgba(26,26,24,0.85)";
+      entry.el.style.background = p.color;
+      entry.el.style.color = "#fff";
       entry.el.classList.toggle("mb-pin-selected", isSelected);
     }
     markers.current.forEach((entry, slug) => {
