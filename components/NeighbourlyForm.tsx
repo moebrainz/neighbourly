@@ -4,6 +4,8 @@ import type { FormData, NetworkCarrier, Step } from "@/types/form";
 import { useState, useEffect } from "react";
 import * as Toast from "@radix-ui/react-toast";
 import NetworkRating from "./NetworkRating";
+import SiteFooter from "./site/SiteFooter";
+import SiteNav from "./site/SiteNav";
 import StarRating from "./StarRating";
 import { LAGOS_LGAS } from "@/lib/lagos";
 
@@ -234,6 +236,8 @@ export default function NeighbourlyForm() {
 
   if (submitted) {
     return (
+      <>
+      <SiteNav />
       <div className="app">
         <div className="success-screen">
           <div className="success-icon">✓</div>
@@ -254,22 +258,21 @@ export default function NeighbourlyForm() {
           </button>
         </div>
       </div>
+      <SiteFooter />
+      </>
     );
   }
 
   return (
     <Toast.Provider swipeDirection="down">
+      <SiteNav />
       <div className="app">
-        {/* Header */}
-      <header className="header">
-        <div className="logo">
-          <a href="/" className="logo-link">
-            <span className="logo-mark">C</span>
-            <span className="logo-text">CheckArea</span>
-          </a>
-        </div>
-        <div className="header-tag">Rate Your Neighborhood</div>
-      </header>
+        <header className="form-intro">
+          <p className="form-eyebrow">.rate your neighbourhood</p>
+          <h1 className="form-title">
+            Tell us about <span>your street</span>
+          </h1>
+        </header>
 
       {/* Progress */}
       <div className="progress-bar-wrap">
@@ -701,6 +704,7 @@ export default function NeighbourlyForm() {
       
       <Toast.Viewport className="ToastViewport" />
     </div>
+    <SiteFooter />
     </Toast.Provider>
   );
 }
