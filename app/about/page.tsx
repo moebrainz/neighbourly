@@ -28,7 +28,7 @@ export default function AboutPage() {
     <InfoPage
       active="about"
       eyebrow="About CheckArea"
-      title={<>Know the street <span>before you sign.</span></>}
+      title={<>Check the area <span>before you move.</span></>}
       intro="CheckArea brings together what residents say about their neighbourhood with open map data, so you can see what everyday life in a Lagos area is like before you rent, buy or open a business there."
       sections={SECTIONS}
     >

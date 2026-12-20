@@ -165,7 +165,7 @@ export default function HomeHero({
       <div className="hp-hero-panel" ref={panelRef}>
         <p className="hp-eyebrow">Lagos neighbourhood intelligence</p>
         <h1 className="hp-h1">
-          Know the street <span className="hp-hl">before you sign.</span>
+          Check the area <span className="hp-hl">before you move.</span>
         </h1>
         <p className="hp-lead">
           Make smarter decisions about where to live, invest or set up your business, with
