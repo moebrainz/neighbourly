@@ -8,6 +8,7 @@ import SiteFooter from "./site/SiteFooter";
 import SiteNav from "./site/SiteNav";
 import StarRating from "./StarRating";
 import { LAGOS_LGAS } from "@/lib/lagos";
+import { POWER_BANDS } from "@/lib/neighbourhoodTypes";
 
 const STEPS: Step[] = [
   { id: 1, label: "Location", short: "01" },
@@ -25,6 +26,7 @@ const initialFormData: FormData = {
   street: "",
   tenureYears: "",
   power: 0,
+  powerBand: "",
   flooding: 0,
   roads: 0,
   security: 0,
@@ -270,7 +272,7 @@ export default function NeighbourlyForm() {
         <header className="form-intro">
           <p className="form-eyebrow">.rate your neighbourhood</p>
           <h1 className="form-title">
-            Tell us about <span>your street</span>
+            Tell us about <span>your area</span>
           </h1>
         </header>
 
@@ -464,6 +466,40 @@ export default function NeighbourlyForm() {
               value={formData.power}
               onChange={(v) => update("power", v)}
             />
+            {formData.power > 0 && (
+              <div className="field band-field">
+                <label id="band-label">
+                  Which electricity band is your area on? <span className="opt">optional</span>
+                </label>
+                <p className="band-hint">
+                  Your band is on your DisCo bill or meter app. It sets the minimum hours of supply you&apos;re promised.
+                </p>
+                <div className="tenure-pills" role="radiogroup" aria-labelledby="band-label">
+                  {POWER_BANDS.map((b) => (
+                    <button
+                      key={b.key}
+                      type="button"
+                      role="radio"
+                      aria-checked={formData.powerBand === b.key}
+                      className={`pill band-pill ${formData.powerBand === b.key ? "selected" : ""}`}
+                      onClick={() => update("powerBand", formData.powerBand === b.key ? "" : b.key)}
+                    >
+                      <b>Band {b.key}</b>
+                      <small>{b.hours}</small>
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={formData.powerBand === ""}
+                    className={`pill band-pill ${formData.powerBand === "" ? "selected" : ""}`}
+                    onClick={() => update("powerBand", "")}
+                  >
+                    <b>Not sure</b>
+                  </button>
+                </div>
+              </div>
+            )}
             <div className="divider" />
             <StarRating
               label="Flood Risk"
@@ -601,6 +637,7 @@ export default function NeighbourlyForm() {
                 <div className="summary-lga">
                   {formData.lga}
                   {formData.tenureYears ? ` · ${formData.tenureYears}` : ""}
+                  {formData.powerBand ? ` · Band ${formData.powerBand}` : ""}
                 </div>
               </div>
             </div>

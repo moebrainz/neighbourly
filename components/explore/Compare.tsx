@@ -1,9 +1,11 @@
 "use client";
 
-import { forwardRef } from "react";
+import { forwardRef, Fragment } from "react";
 import Icon from "./Icon";
 import {
   CATEGORIES,
+  bestNetworks,
+  powerBandText,
   band,
   displayName,
   fmt,
@@ -128,7 +130,8 @@ export const CompareTable = forwardRef<HTMLElement, TableProps>(function Compare
                 const present = vals.filter((v): v is number => v != null);
                 const best = areas.length > 1 && present.length > 1 ? Math.max(...present) : null;
                 return (
-                  <tr key={r.label}>
+                  <Fragment key={r.label}>
+                  <tr>
                     <th scope="row">{r.label}</th>
                     {vals.map((v, i) => (
                       <td key={areas[i].slug}>
@@ -145,6 +148,30 @@ export const CompareTable = forwardRef<HTMLElement, TableProps>(function Compare
                       </td>
                     ))}
                   </tr>
+                  {r.label === "Power" && (
+                    <tr className="ex-cmp-net">
+                      <th scope="row">Electricity band</th>
+                      {areas.map((n) => (
+                        <td key={n.slug}>
+                          {powerBandText(n) ? <b>{powerBandText(n)}</b> : <span className="ex-nodata">No data</span>}
+                        </td>
+                      ))}
+                    </tr>
+                  )}
+                  {r.label === "Network" && (
+                    <tr className="ex-cmp-net">
+                      <th scope="row">Best network</th>
+                      {areas.map((n) => {
+                        const nets = bestNetworks(n);
+                        return (
+                          <td key={n.slug}>
+                            {nets.length ? <b>{nets.join(", ")}</b> : <span className="ex-nodata">No data</span>}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  )}
+                  </Fragment>
                 );
               })}
             </tbody>

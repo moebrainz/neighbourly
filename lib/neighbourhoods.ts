@@ -6,12 +6,14 @@ import type { PipelineStage } from "mongoose";
 
 import {
   CARRIERS,
+  POWER_BANDS,
   SCORE_KEYS,
   slugify,
   type CarrierKey,
   type NeighbourhoodDetail,
   type NeighbourhoodScores,
   type NeighbourhoodSummary,
+  type PowerBand,
 } from "@/lib/neighbourhoodTypes";
 
 export * from "@/lib/neighbourhoodTypes";
@@ -34,6 +36,10 @@ export interface GroupRow {
   airtel: number | null;
   glo: number | null;
   mobile9: number | null;
+  bandA?: number;
+  bandB?: number;
+  bandC?: number;
+  bandD?: number;
   recentOverall: number | null;
   olderOverall: number | null;
   lng: number | null;
@@ -65,6 +71,11 @@ const carrierAvg = (field: string) => ({
   $avg: { $cond: [{ $gt: [`$${field}`, 0] }, `$${field}`, null] },
 });
 
+// Counts the reviews in a group that picked this tariff band.
+const bandCount = (band: PowerBand) => ({
+  $sum: { $cond: [{ $eq: ["$powerBand", band] }, 1, 0] },
+});
+
 /** The MongoDB pipeline that turns raw reviews into one row per neighbourhood. */
 export function buildPipeline(
   match: Record<string, unknown>,
@@ -93,6 +104,10 @@ export function buildPipeline(
         airtel: carrierAvg("airtel"),
         glo: carrierAvg("glo"),
         mobile9: carrierAvg("mobile9"),
+        bandA: bandCount("A"),
+        bandB: bandCount("B"),
+        bandC: bandCount("C"),
+        bandD: bandCount("D"),
         recentOverall: { $avg: { $cond: [isRecent, reviewOverallExpr, null] } },
         olderOverall: { $avg: { $cond: [isRecent, null, reviewOverallExpr] } },
         lng: { $avg: { $arrayElemAt: ["$location.coordinates", 0] } },
@@ -146,6 +161,9 @@ export function toSummary(row: GroupRow): NeighbourhoodSummary {
     overall,
     carriers,
     bestCarrier: best?.label ?? null,
+    powerBands: Object.fromEntries(
+      POWER_BANDS.map((b) => [b.key, row[`band${b.key}`] ?? 0]),
+    ) as Record<PowerBand, number>,
     emergencyRating: row.emergency == null ? null : round1(row.emergency),
     access: null,
     reviews: row.reviews,

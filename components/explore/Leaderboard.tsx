@@ -7,6 +7,8 @@ import AreaDetail from "./AreaDetail";
 import { ConfidenceTag, ScoreBadge } from "./Bits";
 import {
   CATEGORIES,
+  bestNetworks,
+  powerBandText,
   FLOOD_FILTERS,
   SORTS,
   band,
@@ -238,9 +240,13 @@ export default function Leaderboard(p: Props) {
                         <td>{n.scores ? <ScoreBadge v={s} /> : <span className="ex-nodata">–</span>}</td>
                         {cols.map((c) => {
                           const v = value(n, c.key);
+                          const nets = c.key === "network" ? bestNetworks(n) : [];
+                          const pb = c.key === "power" ? powerBandText(n) : null;
                           return (
                             <td key={c.key} className={`hc ${band(v)}`}>
                               {v == null ? <span aria-label="No data">–</span> : <span>{fmt(v)}</span>}
+                              {pb && <small className="ex-net" title="Electricity band residents reported">{pb}</small>}
+                              {nets.length > 0 && <small className="ex-net" title={`Best network: ${nets.join(", ")}`}>{nets.join(" · ")}</small>}
                             </td>
                           );
                         })}
@@ -294,6 +300,18 @@ export default function Leaderboard(p: Props) {
                         );
                       })}
                     </div>
+                  )}
+                  {n.scores && (
+                    <p className="ex-pc-net">
+                      <Icon name="signal" size={13} />
+                      Best network: <b>{bestNetworks(n).join(", ") || "No data"}</b>
+                    </p>
+                  )}
+                  {n.scores && (
+                    <p className="ex-pc-net">
+                      <Icon name="zap" size={13} />
+                      Electricity band: <b>{powerBandText(n) ?? "Not reported"}</b>
+                    </p>
                   )}
                   <ConfidenceTag n={n} />
                   {on && <div className="ex-pc-detail">{detailFor(n)}</div>}

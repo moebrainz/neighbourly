@@ -10,6 +10,8 @@ export interface FormData {
     street: string;
     tenureYears: string;
     power: number;
+    /** Electricity tariff band A–D, or "" if the reviewer isn't sure. */
+    powerBand: string;
     flooding: number;
     roads: number;
     security: number;

@@ -22,6 +22,20 @@ export const CARRIERS = [
 ] as const;
 export type CarrierKey = (typeof CARRIERS)[number]["key"];
 
+/**
+ * Electricity tariff bands (NERC). The band sets the minimum daily supply the
+ * DisCo promises; residents pick theirs on the review form.
+ */
+export const POWER_BANDS = [
+  { key: "A", hours: "20+ hrs a day" },
+  { key: "B", hours: "16+ hrs a day" },
+  { key: "C", hours: "12+ hrs a day" },
+  { key: "D", hours: "8+ hrs a day" },
+] as const;
+export type PowerBand = (typeof POWER_BANDS)[number]["key"];
+export const isPowerBand = (v: unknown): v is PowerBand =>
+  typeof v === "string" && POWER_BANDS.some((b) => b.key === v);
+
 import type { AccessInfo } from "@/lib/placeCategories";
 
 export interface NeighbourhoodSummary {
@@ -34,6 +48,8 @@ export interface NeighbourhoodSummary {
   /** Average rating per carrier, or null where nobody rated it. */
   carriers: Record<CarrierKey, number | null>;
   bestCarrier: string | null;
+  /** How many reviewers picked each tariff band (reviewers who weren't sure are left out). */
+  powerBands?: Record<PowerBand, number>;
   /** Residents' average emergency access rating (newer reviews only). */
   emergencyRating: number | null;
   /** Emergency access and amenities from OpenStreetMap + Mapbox, if computed. */

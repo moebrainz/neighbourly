@@ -6,6 +6,9 @@ import Icon, { type IconName } from "./Icon";
 import { MapDataTag } from "./Bits";
 import {
   CATEGORIES,
+  band,
+  bestNetworks,
+  powerBandText,
   displayName,
   fmt,
   formatDate,
@@ -13,8 +16,35 @@ import {
   value,
   type Area,
 } from "@/lib/explore";
-import { MIN_RELIABLE_REVIEWS, type ReviewComment } from "@/lib/neighbourhoodTypes";
+import { CARRIERS, MIN_RELIABLE_REVIEWS, type ReviewComment } from "@/lib/neighbourhoodTypes";
 import { EMERGENCY_CATEGORIES, type EmergencyCategory } from "@/lib/placeCategories";
+
+/** Each carrier's average signal rating, with the best one(s) marked. */
+function NetworkList({ n }: { n: Area }) {
+  const best = bestNetworks(n);
+  return (
+    <div className="ex-nets">
+      <h5>
+        <Icon name="signal" size={14} />
+        Mobile networks
+        <span>{best.length ? `Best: ${best.join(", ")}` : "No data"}</span>
+      </h5>
+      <ul>
+        {CARRIERS.map((c) => {
+          const v = n.carriers?.[c.key] ?? null;
+          const top = best.includes(c.label);
+          return (
+            <li key={c.key} className={`${band(v)} ${top ? "top" : ""}`}>
+              <span>{c.label}</span>
+              <b>{v == null ? "No data" : fmt(v)}</b>
+              {top && <small>Best</small>}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
 
 /** Doing well (4+), needs work (under 3) and not enough data, from the real scores only. */
 export function Strengths({ n }: { n: Area }) {
@@ -50,6 +80,12 @@ export function Strengths({ n }: { n: Area }) {
             </div>
           ))}
       </div>
+      <p className="ex-pband">
+        <Icon name="zap" size={14} />
+        Electricity band:{" "}
+        <b>{powerBandText(n) ?? "Not reported yet"}</b>
+      </p>
+      <NetworkList n={n} />
       <p className="ex-note">
         <Icon name="info" size={14} />
         <span>

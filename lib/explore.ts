@@ -5,7 +5,9 @@
 
 import type { IconName } from "@/components/explore/Icon";
 import {
+  CARRIERS,
   MIN_RELIABLE_REVIEWS,
+  POWER_BANDS,
   type NeighbourhoodSummary,
 } from "@/lib/neighbourhoodTypes";
 import { factorValue, profileScore, type FactorKey, type Profile } from "@/lib/profiles";
@@ -63,6 +65,31 @@ export const confidenceLabel = (n: Area): string =>
     : n.reviews < MIN_RELIABLE_REVIEWS
       ? `Early signal · ${n.reviews} review${n.reviews === 1 ? "" : "s"}`
       : `${n.reviews} reviews`;
+
+/** Carriers tied for the highest average rating in the area (empty when nobody rated one). */
+export function bestNetworks(n: Area): string[] {
+  const rated: { label: string; v: number }[] = [];
+  for (const c of CARRIERS) {
+    const v = n.carriers?.[c.key];
+    if (v != null) rated.push({ label: c.label, v });
+  }
+  if (!rated.length) return [];
+  const top = Math.max(...rated.map((c) => c.v));
+  return rated.filter((c) => c.v === top).map((c) => c.label);
+}
+
+/**
+ * Tariff band(s) residents reported, most picked first: "Band A", or
+ * "Band A (2) · B (1)" when reviewers differ. Null when nobody said.
+ */
+export function powerBandText(n: Area): string | null {
+  const counts = POWER_BANDS.map((b) => ({ key: b.key, c: n.powerBands?.[b.key] ?? 0 }))
+    .filter((b) => b.c > 0)
+    .sort((a, b) => b.c - a.c);
+  if (!counts.length) return null;
+  if (counts.length === 1) return `Band ${counts[0].key}`;
+  return "Band " + counts.map((b) => `${b.key} (${b.c})`).join(" · ");
+}
 
 export const fmt = (v: number | null) => (v == null ? "–" : v.toFixed(1));
 
