@@ -48,10 +48,30 @@ const ROADS: [number, number][][] = [
   [[3.26,6.465],[3.30,6.47],[3.35,6.49],[3.38,6.505]],
 ];
 
-function PinLink({ href, label, children }: { href?: string; label: string; children: React.ReactNode }) {
+function PinLink({
+  href,
+  label,
+  onSelect,
+  children,
+}: {
+  href?: string;
+  label: string;
+  onSelect?: () => void;
+  children: React.ReactNode;
+}) {
   if (!href) return <g>{children}</g>;
   return (
-    <a href={href} aria-label={label}>
+    <a
+      href={href}
+      aria-label={label}
+      onClick={
+        onSelect &&
+        ((e) => {
+          e.preventDefault();
+          onSelect();
+        })
+      }
+    >
       <title>{label}</title>
       {children}
     </a>
@@ -63,8 +83,11 @@ export default function LagosSketch({
   showNames = false,
   label = "Map of Lagos showing the areas we have data for",
   focus,
+  onSelect,
 }: {
   pins: SketchPin[];
+  /** Called with a pin's slug when it's clicked, instead of opening the area page. */
+  onSelect?: (slug: string) => void;
   /** Zoom in on one point (a small location preview); the picture is then decorative. */
   focus?: [number, number];
   /** Write the names of reviewed and highlighted areas next to their pins. */
@@ -91,14 +114,14 @@ export default function LagosSketch({
         const [x, y] = project(p.center);
         const r = p.highlight ? 26 : p.muted ? 10 : 15;
         return (
-          <PinLink key={p.slug} href={focus ? undefined : `/neighbourhood/${p.slug}`} label={`${p.name}: ${p.label}`}>
+          <PinLink key={p.slug} href={focus ? undefined : `/neighbourhood/${p.slug}`} label={`${p.name}: ${p.label}`} onSelect={onSelect && (() => onSelect(p.slug))}>
             <circle
               cx={x}
               cy={y}
               r={r}
               className={p.highlight ? "hp-pin hp-pin-top" : p.muted ? "hp-pin hp-pin-muted" : p.established ? "hp-pin hp-pin-est" : "hp-pin"}
             />
-            {p.highlight && (
+            {p.highlight && !p.muted && (
               <text x={x} y={y + 7} textAnchor="middle" className="hp-pin-text">
                 {p.label}
               </text>
