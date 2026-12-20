@@ -1,11 +1,24 @@
 import type { Metadata } from "next";
-import { Jost, Source_Sans_3 } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
 
-// CheckArea's fonts: Jost for headings (close to Futura), Source Sans 3 for text.
-const jost = Jost({ subsets: ["latin"], weight: ["500", "700", "800", "900"], variable: "--hp-head" });
-const sourceSans = Source_Sans_3({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--hp-body" });
+// CheckArea's fonts: Jost for headings (close to Futura), Source Sans 3 for
+// text. Self-hosted (latin, variable weight) rather than fetched from Google
+// Fonts at build time, which broke the Vercel build when Google returned font
+// URLs next/font couldn't parse.
+const jost = localFont({
+  src: "./fonts/jost-latin-variable.woff2",
+  weight: "100 900",
+  variable: "--hp-head",
+  display: "swap",
+});
+const sourceSans = localFont({
+  src: "./fonts/source-sans-3-latin-variable.woff2",
+  weight: "200 900",
+  variable: "--hp-body",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
