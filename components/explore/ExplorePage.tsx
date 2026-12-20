@@ -128,8 +128,16 @@ export default function ExplorePage({ neighbourhoods: all, loadError = false, in
   }, []);
 
   // /neighbourhood#compare (the header's "Compare areas" link from other pages).
+  // Also when the header's Compare link is clicked on this page.
+  const openCompareRef = useRef(openCompare);
+  openCompareRef.current = openCompare;
   useEffect(() => {
-    if (window.location.hash === "#compare") openCompare();
+    const check = () => {
+      if (window.location.hash === "#compare") openCompareRef.current();
+    };
+    check();
+    window.addEventListener("hashchange", check);
+    return () => window.removeEventListener("hashchange", check);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -9,13 +9,15 @@ export interface SketchPin {
   label: string;
   highlight?: boolean;
   muted?: boolean;
+  /** Reviewed by enough residents to count as established. */
+  established?: boolean;
 }
 
 // Metropolitan Lagos, where the listed areas are. Wider than the map shows
 // so that pins near the edge are not cut off.
-const BOUNDS = { west: 3.2, east: 3.62, south: 6.4, north: 6.665 };
+const BOUNDS = { west: 3.2, east: 3.62, south: 6.4, north: 6.68 };
 const W = 1000;
-const H = 630;
+const H = 667;
 
 function project([lng, lat]: [number, number]): [number, number] {
   const { west, east, south, north } = BOUNDS;
@@ -38,22 +40,43 @@ const WATER: [number, number][][] = [
 
 const ROADS: [number, number][][] = [
   [[3.20,6.56],[3.27,6.55],[3.33,6.535],[3.36,6.525],[3.38,6.51]],
-  [[3.33,6.665],[3.34,6.62],[3.35,6.58],[3.36,6.54],[3.38,6.51],[3.39,6.47]],
-  [[3.42,6.665],[3.40,6.60],[3.39,6.556],[3.38,6.51]],
+  [[3.33,6.68],[3.34,6.62],[3.35,6.58],[3.36,6.54],[3.38,6.51],[3.39,6.47]],
+  [[3.42,6.68],[3.40,6.60],[3.39,6.556],[3.38,6.51]],
   [[3.42,6.44],[3.47,6.445],[3.52,6.455],[3.57,6.468],[3.62,6.47]],
   [[3.39,6.47],[3.42,6.44]],
   [[3.40,6.60],[3.46,6.61],[3.51,6.62],[3.56,6.63]],
   [[3.26,6.465],[3.30,6.47],[3.35,6.49],[3.38,6.505]],
 ];
 
-export default function LagosSketch({ pins }: { pins: SketchPin[] }) {
+function PinLink({ href, label, children }: { href?: string; label: string; children: React.ReactNode }) {
+  if (!href) return <g>{children}</g>;
+  return (
+    <a href={href} aria-label={label}>
+      <title>{label}</title>
+      {children}
+    </a>
+  );
+}
+
+export default function LagosSketch({
+  pins,
+  showNames = false,
+  label = "Map of Lagos showing the areas we have data for",
+  focus,
+}: {
+  pins: SketchPin[];
+  /** Zoom in on one point (a small location preview); the picture is then decorative. */
+  focus?: [number, number];
+  /** Write the names of reviewed and highlighted areas next to their pins. */
+  showNames?: boolean;
+  label?: string;
+}) {
   return (
     <svg
       className="hp-sketch"
-      viewBox={`0 0 ${W} ${H}`}
-      preserveAspectRatio="xMidYMid meet"
-      role="img"
-      aria-label="Map of Lagos showing the areas we have data for"
+      viewBox={focus ? `${project(focus)[0] - 160} ${project(focus)[1] - 90} 320 180` : `0 0 ${W} ${H}`}
+      preserveAspectRatio={focus ? "xMidYMid slice" : "xMidYMid meet"}
+      {...(focus ? { "aria-hidden": true } : { role: "img", "aria-label": label })}
     >
       <rect x="-2000" y="-2000" width="5000" height="5000" className="hp-sketch-land" />
       {WATER.map((w, i) => (
@@ -62,23 +85,30 @@ export default function LagosSketch({ pins }: { pins: SketchPin[] }) {
       {ROADS.map((r, i) => (
         <polyline key={i} points={poly(r)} className="hp-sketch-road" />
       ))}
+      <text x={project([3.5, 6.52])[0]} y={project([3.5, 6.52])[1]} className="hp-sketch-wlab">Lagos Lagoon</text>
+      <text x={project([3.27, 6.428])[0]} y={project([3.27, 6.428])[1]} className="hp-sketch-wlab">Atlantic Ocean</text>
       {pins.map((p) => {
         const [x, y] = project(p.center);
+        const r = p.highlight ? 26 : p.muted ? 10 : 15;
         return (
-          <a key={p.slug} href={`/neighbourhood/${p.slug}`}>
-            <title>{`${p.name}: ${p.label}`}</title>
+          <PinLink key={p.slug} href={focus ? undefined : `/neighbourhood/${p.slug}`} label={`${p.name}: ${p.label}`}>
             <circle
               cx={x}
               cy={y}
-              r={p.highlight ? 24 : 15}
-              className={p.highlight ? "hp-pin hp-pin-top" : p.muted ? "hp-pin hp-pin-muted" : "hp-pin"}
+              r={r}
+              className={p.highlight ? "hp-pin hp-pin-top" : p.muted ? "hp-pin hp-pin-muted" : p.established ? "hp-pin hp-pin-est" : "hp-pin"}
             />
             {p.highlight && (
-              <text x={x} y={y + 6} textAnchor="middle" className="hp-pin-text">
+              <text x={x} y={y + 7} textAnchor="middle" className="hp-pin-text">
                 {p.label}
               </text>
             )}
-          </a>
+            {showNames && (p.highlight || !p.muted) && (
+              <text x={x + r + 6} y={y + 6} className="hp-pin-name">
+                {p.name}
+              </text>
+            )}
+          </PinLink>
         );
       })}
     </svg>

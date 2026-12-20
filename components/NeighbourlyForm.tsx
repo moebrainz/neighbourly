@@ -683,7 +683,7 @@ export default function NeighbourlyForm() {
               <span>🔒</span>
               {formData.anonymous
                 ? "Submitting anonymously. No personal data stored."
-                : "Your account will be linked to this review."}
+                : "Not anonymous: your street name will be shown with your comment."}
             </div>
           </div>
         )}

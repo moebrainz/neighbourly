@@ -32,6 +32,10 @@ interface LagosMapProps {
   highlights?: MapHighlight[];
   /** Shown when there's no Mapbox token or the map fails to load. */
   fallback: ReactNode;
+  /** Space (px) kept clear on each side, e.g. under a panel laid over the map. With fitPoints it only applies to that first fit. */
+  padding?: { top?: number; right?: number; bottom?: number; left?: number };
+  /** Zoom to show every point once they are placed (instead of a fixed zoom). */
+  fitPoints?: boolean;
 }
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
@@ -43,6 +47,8 @@ export default function LagosMap({
   onSelect,
   highlights = [],
   fallback,
+  padding,
+  fitPoints = false,
 }: LagosMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapboxMap | null>(null);
@@ -52,6 +58,7 @@ export default function LagosMap({
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
   const [ready, setReady] = useState(false);
+  const fitted = useRef(false);
   const [failed, setFailed] = useState(!TOKEN);
 
   // Create the map once. mapbox-gl touches `window`, so load it on the client.
@@ -71,6 +78,7 @@ export default function LagosMap({
           zoom: 10,
           attributionControl: true,
         });
+        if (padding && !fitPoints) m.setPadding({ top: 0, right: 0, bottom: 0, left: 0, ...padding });
         m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right");
         let loaded = false;
         m.on("load", () => {
@@ -141,6 +149,13 @@ export default function LagosMap({
         markers.current.delete(slug);
       }
     });
+    if (fitPoints && !fitted.current && points.length > 1) {
+      fitted.current = true;
+      const bounds = new mapboxgl.LngLatBounds(points[0].center, points[0].center);
+      points.forEach((p) => bounds.extend(p.center));
+      const pad = (side: "top" | "right" | "bottom" | "left") => (padding?.[side] ?? 0) + 48;
+      m.fitBounds(bounds, { padding: { top: pad("top"), right: pad("right"), bottom: pad("bottom"), left: pad("left") }, duration: 0, maxZoom: 12 });
+    }
   }, [points, selectedSlug, ready]);
 
   // Fly to the selected area and show its nearest emergency centres.
