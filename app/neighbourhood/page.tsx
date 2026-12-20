@@ -6,7 +6,7 @@ import { getNeighbourhoods, type NeighbourhoodSummary } from "@/lib/neighbourhoo
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Lagos Neighbourhood Scores | NeighbourlyNG",
+  title: "Lagos Neighbourhood Scores | CheckArea",
   description:
     "Compare Lagos neighbourhoods on power, security, flooding, roads, transport, markets and mobile network, rated by residents.",
 };

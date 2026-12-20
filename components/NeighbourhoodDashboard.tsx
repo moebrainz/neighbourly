@@ -293,8 +293,8 @@ export default function NeighbourhoodDashboard({
     <div className="gd-page">
       <nav className="gd-nav">
         <Link href="/" className="gd-brand">
-          <span className="gd-brand-mark">N</span>
-          NeighbourlyNG
+          <span className="gd-brand-mark">C</span>
+          CheckArea
         </Link>
         <Link href="/neighbourhood" className="gd-nav-link gd-hide-sm">
           Explore
