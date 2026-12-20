@@ -378,11 +378,13 @@ b.hp-t-bad, li.hp-t-bad b { color: var(--bad); }
 .hp-hero-tip { margin-top: 8px; font-size: 13px; color: var(--muted); background: rgba(255, 255, 255, 0.9); padding: 4px 8px; display: inline-block; }
 .hp .mb-pin-empty.mb-pin-selected { width: 24px; height: 24px; border: 4px solid var(--lime); }
 
-/* Wide screens: the map stays pinned and the rest of the page slides up over it. */
+/* Wide, tall screens: the hero fills the screen under the 80px header, stays
+   pinned, and the rest of the page slides up over it. Pinning only happens when
+   the whole hero (720px + header) fits, so nothing in it is ever cut off. */
 :where(.hp-sec) { background: var(--off); }
 .hp-steps { background: #fff; }
-@media (min-width: 1180px) {
-  .hp-hero { position: sticky; top: 80px; z-index: 0; }
+@media (min-width: 1180px) and (min-height: 820px) {
+  .hp-hero { position: sticky; top: 80px; z-index: 0; min-height: calc(100vh - 80px); }
   .hp main > :not(.hp-hero) { position: relative; z-index: 1; }
   .hp main > :nth-child(2) { box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.18); }
 }
