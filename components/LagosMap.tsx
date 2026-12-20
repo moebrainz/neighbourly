@@ -17,6 +17,10 @@ export interface MapHighlight {
   key: string;
   label: string;
   icon: string;
+  /** Optional SVG markup (fixed icon markup, never user data) used in place of `icon`. */
+  svg?: string;
+  /** Colour for the SVG icon. */
+  color?: string;
   coords: [number, number];
 }
 
@@ -54,6 +58,7 @@ export default function LagosMap({
   useEffect(() => {
     if (!TOKEN || !container.current) return;
     let cancelled = false;
+    let resizeObserver: ResizeObserver | null = null;
     import("mapbox-gl")
       .then(({ default: mapboxgl }) => {
         if (cancelled || !container.current) return;
@@ -83,11 +88,16 @@ export default function LagosMap({
           }
         });
         map.current = m;
+        // Redraw when the container changes size, e.g. when it was hidden
+        // (display: none) behind the phone List/Map toggle and is shown again.
+        resizeObserver = new ResizeObserver(() => map.current?.resize());
+        resizeObserver.observe(container.current);
       })
       .catch(() => setFailed(true));
 
     return () => {
       cancelled = true;
+      resizeObserver?.disconnect();
       markers.current.forEach(({ marker }) => marker.remove());
       markers.current.clear();
       highlightMarkers.current.forEach((mk) => mk.remove());
@@ -123,6 +133,7 @@ export default function LagosMap({
       entry.el.style.background = p.color;
       entry.el.style.color = "#fff";
       entry.el.classList.toggle("mb-pin-selected", isSelected);
+      entry.el.classList.toggle("mb-pin-empty", p.score == null);
     }
     markers.current.forEach((entry, slug) => {
       if (!seen.has(slug)) {
@@ -142,7 +153,11 @@ export default function LagosMap({
     highlightMarkers.current = highlights.map((h) => {
       const el = document.createElement("div");
       el.className = "mb-place";
-      el.textContent = h.icon;
+      if (h.svg) {
+        el.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${h.color ?? "currentColor"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${h.svg}</svg>`;
+      } else {
+        el.textContent = h.icon;
+      }
       el.title = h.label;
       return new mapboxgl.Marker({ element: el }).setLngLat(h.coords).addTo(m);
     });

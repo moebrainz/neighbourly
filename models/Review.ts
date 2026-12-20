@@ -8,6 +8,8 @@ const ReviewSchema = new Schema(
     tenureYears: { type: String, default: "" },
 
     power: { type: Number, required: true },
+    // Electricity tariff band A–D, if the reviewer knew it. Added Dec 2026.
+    powerBand: { type: String, enum: ["A", "B", "C", "D"] },
     flooding: { type: Number, required: true },
     roads: { type: Number, required: true },
     security: { type: Number, required: true },

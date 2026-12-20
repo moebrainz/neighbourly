@@ -1,4 +1,5 @@
 import { LAGOS_LGAS } from "@/lib/lagos";
+import { isPowerBand, type PowerBand } from "@/lib/neighbourhoodTypes";
 
 export interface ValidReview {
   lga: string;
@@ -6,6 +7,7 @@ export interface ValidReview {
   street: string;
   tenureYears: string;
   power: number;
+  powerBand?: PowerBand;
   flooding: number;
   roads: number;
   security: number;
@@ -81,6 +83,12 @@ export function validateReview(body: unknown): Result {
     errors.push("Please rate at least one mobile network.");
   }
 
+  // Optional: "" or missing means the reviewer didn't know their band.
+  const powerBand = b.powerBand;
+  if (powerBand !== undefined && powerBand !== "" && powerBand !== null && !isPowerBand(powerBand)) {
+    errors.push("powerBand must be A, B, C or D.");
+  }
+
   let location: ValidReview["location"];
   if (b.lng !== undefined || b.lat !== undefined) {
     const lng = b.lng;
@@ -108,6 +116,7 @@ export function validateReview(body: unknown): Result {
       street: text(b.street, 120),
       tenureYears: text(b.tenureYears, 20),
       power: ratings.power,
+      ...(isPowerBand(powerBand) ? { powerBand } : {}),
       flooding: ratings.flooding,
       roads: ratings.roads,
       security: ratings.security,

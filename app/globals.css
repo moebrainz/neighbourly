@@ -2040,3 +2040,10 @@ body {
 .nb-unreviewed .nb-btn {
   display: inline-block;
 }
+
+/* Electricity tariff band picker, shown after the power rating. */
+.band-field { margin-top: 14px; }
+.band-hint { margin: -2px 0 10px; font-size: 13px; color: #666; }
+.band-pill { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; line-height: 1.2; }
+.band-pill b { font-weight: 700; }
+.band-pill small { font-size: 11px; opacity: 0.75; }
