@@ -39,6 +39,7 @@ export default function PrivacyPage() {
           <li>You can browse CheckArea without an account. We don&apos;t ask for your name, email or phone number.</li>
           <li>When you share a review, we store your ratings and answers about the area, not who you are.</li>
           <li>Your comment is shown publicly on the area&apos;s page. Your street name is only shown if you turn off &ldquo;Submit anonymously&rdquo;.</li>
+          <li>If you let the home page use your location, it stays in your browser and is only used to find your nearest area.</li>
           <li>We don&apos;t run ads, sell data or use analytics or tracking cookies.</li>
         </ul>
       </section>
@@ -85,6 +86,13 @@ export default function PrivacyPage() {
           your device until you press send.
         </p>
         <p>CheckArea doesn&apos;t set cookies of its own.</p>
+        <h3>Your location</h3>
+        <p>
+          On the home page you can press &ldquo;Show the area nearest me&rdquo;. Your browser then asks whether to share
+          your location. If you allow it, the page uses it in your browser only, to pick the nearest listed area. It
+          isn&apos;t sent to CheckArea or stored. If you&apos;ve already allowed location for this site, the home page
+          does this by itself when it opens. You can turn location off in your browser&apos;s site settings at any time.
+        </p>
       </section>
 
       <section id="others" aria-labelledby="others-h">

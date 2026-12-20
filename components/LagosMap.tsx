@@ -36,6 +36,10 @@ interface LagosMapProps {
   padding?: { top?: number; right?: number; bottom?: number; left?: number };
   /** Zoom to show every point once they are placed (instead of a fixed zoom). */
   fitPoints?: boolean;
+  /** Fly to the selected area when the selection changes. */
+  zoomOnSelect?: boolean;
+  /** Zoom with the mouse wheel. Turn off where the map fills the page, so the wheel scrolls the page. */
+  scrollZoom?: boolean;
 }
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
@@ -49,6 +53,8 @@ export default function LagosMap({
   fallback,
   padding,
   fitPoints = false,
+  zoomOnSelect = true,
+  scrollZoom = true,
 }: LagosMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapboxMap | null>(null);
@@ -77,6 +83,7 @@ export default function LagosMap({
           center: LAGOS_CENTER,
           zoom: 10,
           attributionControl: true,
+          scrollZoom,
         });
         if (padding && !fitPoints) m.setPadding({ top: 0, right: 0, bottom: 0, left: 0, ...padding });
         m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right");
@@ -155,6 +162,8 @@ export default function LagosMap({
       points.forEach((p) => bounds.extend(p.center));
       const pad = (side: "top" | "right" | "bottom" | "left") => (padding?.[side] ?? 0) + 48;
       m.fitBounds(bounds, { padding: { top: pad("top"), right: pad("right"), bottom: pad("bottom"), left: pad("left") }, duration: 0, maxZoom: 12 });
+      // Later camera moves keep clear of the same overlays.
+      if (padding) m.setPadding({ top: 0, right: 0, bottom: 0, left: 0, ...padding });
     }
   }, [points, selectedSlug, ready]);
 
@@ -178,7 +187,7 @@ export default function LagosMap({
     });
 
     const sel = points.find((p) => p.slug === selectedSlug);
-    if (!sel) return;
+    if (!sel || !zoomOnSelect) return;
     if (highlights.length) {
       const bounds = new mapboxgl.LngLatBounds(sel.center, sel.center);
       highlights.forEach((h) => bounds.extend(h.coords));
