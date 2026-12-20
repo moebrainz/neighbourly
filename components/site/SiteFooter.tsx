@@ -24,7 +24,7 @@ export default function SiteFooter() {
           <Link href="/#why">How scores work</Link>
         </div>
       </div>
-      <small>© {new Date().getFullYear()} CheckArea · Map data © Mapbox © OpenStreetMap</small>
+      <small>© {new Date().getFullYear()} CheckArea · Mitaservices</small>
     </footer>
   );
 }
