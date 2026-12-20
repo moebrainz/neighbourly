@@ -161,7 +161,7 @@ export default function HomePage({ neighbourhoods }: { neighbourhoods: Neighbour
     <div className="hp">
       <nav className="hp-nav">
         <Link href="/" className="hp-brand">
-          <i>N</i>NeighbourlyNG
+          <i>C</i>CheckArea
         </Link>
         <div className="hp-links">
           <Link href="/neighbourhood">Explore map</Link>
@@ -375,7 +375,7 @@ export default function HomePage({ neighbourhoods }: { neighbourhoods: Neighbour
 
       <footer className="hp-footer">
         <Link href="/" className="hp-brand">
-          <i>N</i>NeighbourlyNG
+          <i>C</i>CheckArea
         </Link>
         <p>Lagos neighbourhood data for renters, buyers and businesses.</p>
         <div className="hp-footer-cols">
@@ -387,12 +387,12 @@ export default function HomePage({ neighbourhoods }: { neighbourhoods: Neighbour
             ))}
           </div>
           <div>
-            <b>NeighbourlyNG</b>
+            <b>CheckArea</b>
             <Link href="/form">Add a review</Link>
             <a href="#why">How scores work</a>
           </div>
         </div>
-        <small>© {new Date().getFullYear()} NeighbourlyNG · Map data © Mapbox © OpenStreetMap</small>
+        <small>© {new Date().getFullYear()} CheckArea · Map data © Mapbox © OpenStreetMap</small>
       </footer>
     </div>
   );

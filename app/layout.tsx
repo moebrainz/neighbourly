@@ -4,11 +4,11 @@ import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "NeighbourlyNG - Rate Your Neighborhood",
+  title: "CheckArea - Rate Your Neighbourhood",
   description:
     "Compare Lagos neighbourhoods on safety, power, flooding, emergency access, amenities and mobile network before you move, buy or open a business.",
   openGraph: {
-    siteName: "NeighbourlyNG",
+    siteName: "CheckArea",
     type: "website",
     locale: "en_NG",
   },

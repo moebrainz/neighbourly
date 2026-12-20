@@ -264,8 +264,8 @@ export default function NeighbourlyForm() {
       <header className="header">
         <div className="logo">
           <a href="/" className="logo-link">
-            <span className="logo-mark">N</span>
-            <span className="logo-text">NeighbourlyNG</span>
+            <span className="logo-mark">C</span>
+            <span className="logo-text">CheckArea</span>
           </a>
         </div>
         <div className="header-tag">Rate Your Neighborhood</div>

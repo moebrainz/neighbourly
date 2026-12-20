@@ -53,9 +53,9 @@ export async function generateMetadata({
   params: { slug: string };
 }): Promise<Metadata> {
   const n = await load(params.slug).catch(() => null);
-  if (!n) return { title: "Neighbourhood not found | NeighbourlyNG" };
+  if (!n) return { title: "Neighbourhood not found | CheckArea" };
   return {
-    title: `${n.name}, ${n.lga}: living there, rated by residents | NeighbourlyNG`,
+    title: `${n.name}, ${n.lga}: living there, rated by residents | CheckArea`,
     description:
       n.scores && n.overall != null
         ? `${n.name} in ${n.lga} LGA scores ${n.overall.toFixed(1)}/5 from ${n.reviews} resident review${n.reviews === 1 ? "" : "s"}: power ${n.scores.power}, security ${n.scores.security}, flooding ${n.scores.flooding}, network ${n.scores.network}.`
