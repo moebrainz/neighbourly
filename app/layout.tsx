@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
+import { Jost, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
+
+// CheckArea's fonts: Jost for headings (close to Futura), Source Sans 3 for text.
+const jost = Jost({ subsets: ["latin"], weight: ["500", "700", "800", "900"], variable: "--hp-head" });
+const sourceSans = Source_Sans_3({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--hp-body" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -20,19 +25,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    // The font variables go on <html> so that :root styles can use them.
+    <html lang="en" className={`${jost.variable} ${sourceSans.variable}`}>
       <body>{children}</body>
     </html>
   );

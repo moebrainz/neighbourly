@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 import LagosMap, { type MapPoint } from "@/components/LagosMap";
 import LagosSketch, { type SketchPin } from "@/components/home/LagosSketch";
+import SiteFooter from "@/components/site/SiteFooter";
+import SiteNav from "@/components/site/SiteNav";
 import { PROFILES } from "@/lib/profiles";
 import {
   CARRIERS,
@@ -159,19 +161,7 @@ export default function HomePage({ neighbourhoods }: { neighbourhoods: Neighbour
 
   return (
     <div className="hp">
-      <nav className="hp-nav">
-        <Link href="/" className="hp-brand">
-          <i>C</i>CheckArea
-        </Link>
-        <div className="hp-links">
-          <Link href="/neighbourhood">Explore map</Link>
-          <a href="#who">Best for</a>
-          <a href="#measure">What we measure</a>
-          <a href="#why">How scores work</a>
-        </div>
-        <Link href="/form" className="hp-btn hp-btn-ghost hp-nav-review">Add a review</Link>
-        <Link href="/neighbourhood" className="hp-btn">Find an area</Link>
-      </nav>
+      <SiteNav />
 
       <header className="hp-hero">
         <div className="hp-tile hp-tile-intro">
@@ -373,27 +363,7 @@ export default function HomePage({ neighbourhoods }: { neighbourhoods: Neighbour
         </div>
       </section>
 
-      <footer className="hp-footer">
-        <Link href="/" className="hp-brand">
-          <i>C</i>CheckArea
-        </Link>
-        <p>Lagos neighbourhood data for renters, buyers and businesses.</p>
-        <div className="hp-footer-cols">
-          <div>
-            <b>Explore</b>
-            <Link href="/neighbourhood">All areas</Link>
-            {PROFILES.map((p) => (
-              <Link key={p.id} href={`/neighbourhood?for=${p.id}`}>Best for {p.label.toLowerCase()}</Link>
-            ))}
-          </div>
-          <div>
-            <b>CheckArea</b>
-            <Link href="/form">Add a review</Link>
-            <a href="#why">How scores work</a>
-          </div>
-        </div>
-        <small>© {new Date().getFullYear()} CheckArea · Map data © Mapbox © OpenStreetMap</small>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

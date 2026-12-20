@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import SiteFooter from "@/components/site/SiteFooter";
+import SiteNav from "@/components/site/SiteNav";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import {
@@ -34,10 +36,10 @@ const LABELS: Record<ScoreKey, { label: string; icon: string; note: string }> = 
 };
 
 const scoreColor = (score: number): string => {
-  if (score >= 4.0) return "#2A7D1F";
-  if (score >= 3.0) return "#C9921A";
-  if (score >= 2.0) return "#D9651A";
-  return "#C0392B";
+  if (score >= 4.0) return "#57B12D";
+  if (score >= 3.0) return "#D9AE1A";
+  if (score >= 2.0) return "#E8792B";
+  return "#D64545";
 };
 
 const formatDate = (iso: string) =>
@@ -74,6 +76,7 @@ export default async function NeighbourhoodDetailPage({
 
   return (
     <div className="nb-page">
+      <SiteNav />
       <div className="nb-wrap">
         <Link href="/neighbourhood" className="nb-back">
           ← All neighbourhoods
@@ -332,6 +335,7 @@ export default async function NeighbourhoodDetailPage({
           </Link>
         </div>
       </div>
+      <SiteFooter />
     </div>
   );
 }

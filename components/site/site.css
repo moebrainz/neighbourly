@@ -1,0 +1,116 @@
+/* CheckArea site-wide look ("Lime bento", styled after leobit.com): colour
+   tokens, buttons, header and footer shared by every page. */
+
+:root {
+  --lime: #57b12d;
+  --lime-grad: linear-gradient(135deg, #c9e265, #57b12d);
+  --black: #191919;
+  --off: #f9f9f9;
+  --ink: #151915;
+  --muted: #5c625c;
+  --line: #e4e4e4;
+  --line2: #cfcfcf;
+  --head: var(--hp-head), "Futura", "Trebuchet MS", sans-serif;
+}
+
+/* Buttons */
+.hp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--lime);
+  color: #fff !important;
+  border: 0;
+  font-family: var(--head);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 14px 24px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.hp-btn:hover { background: #4a9a25; }
+.hp-btn-ghost { background: transparent; color: var(--ink) !important; box-shadow: inset 0 0 0 1.5px var(--line2); }
+.hp-btn-ghost:hover { background: #fff; }
+.hp-btn-dark { background: var(--black); }
+.hp-btn-dark:hover { background: #000; }
+
+/* Nav */
+.hp-nav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 64px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.hp-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--head);
+  font-weight: 800;
+  font-size: 21px;
+}
+.hp-brand i {
+  font-style: normal;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: var(--lime);
+  color: #fff;
+  font-size: 16px;
+}
+.hp-links {
+  display: flex;
+  margin: 0 auto;
+  font-family: var(--head);
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+.hp-links a { padding: 0 18px; border-left: 1px solid var(--line); }
+.hp-links a:first-child { border-left: 0; }
+.hp-links a:hover { color: var(--lime); }
+
+.hp-nav a,
+.hp-footer a { color: inherit; text-decoration: none; }
+.hp-links a { white-space: nowrap; }
+.hp-nav-extra { display: flex; align-items: center; gap: 10px; min-width: 0; margin-left: auto; }
+/* Pages with extra header tools (search, compare) drop the links until there's room. */
+@media (max-width: 1500px) {
+  .hp-nav:has(.hp-nav-extra) .hp-links { display: none; }
+}
+
+/* Footer */
+.hp-footer { padding: 64px; background: var(--black); color: #fff; border-top: 1px solid #2a2a2a; }
+.hp-footer > p { color: #afafaf; margin: 14px 0 40px; max-width: 360px; }
+.hp-footer-cols { display: flex; gap: 96px; }
+.hp-footer-cols b { display: block; margin-bottom: 12px; font-family: var(--head); }
+.hp-footer-cols a { display: block; color: #afafaf; font-size: 15px; padding: 4px 0; }
+.hp-footer-cols a:hover { color: #fff; }
+.hp-footer > small { display: block; margin-top: 48px; padding-top: 24px; border-top: 1px solid #2a2a2a; font-size: 13px; color: #8a8a8a; }
+
+@media (max-width: 1100px) {
+  .hp-nav, .hp-footer { padding-left: 32px; padding-right: 32px; }
+  .hp-links { display: none; }
+  .hp-nav-review { margin-left: auto; }
+}
+@media (max-width: 640px) {
+  .hp-nav { padding: 12px 16px; gap: 8px; }
+  .hp-nav .hp-btn { padding: 10px 12px; font-size: 11px; }
+  .hp-nav-review { display: none; }
+  .hp-brand { font-size: 18px; }
+  .hp-footer { padding-left: 16px; padding-right: 16px; }
+  .hp-footer-cols { gap: 48px; }
+}
+@media (max-width: 640px) {
+  /* Leave room for the search box: show only the logo mark. */
+  .hp-nav:has(.hp-nav-extra) .hp-brand { font-size: 0; gap: 0; }
+}

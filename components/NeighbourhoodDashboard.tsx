@@ -4,6 +4,8 @@ import "./NeighbourhoodDashboard.css";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import LagosMap, { type MapHighlight, type MapPoint } from "@/components/LagosMap";
+import SiteFooter from "@/components/site/SiteFooter";
+import SiteNav from "@/components/site/SiteNav";
 import { PROFILES, getProfile, profileScore, type Profile } from "@/lib/profiles";
 import { LAGOS_BOUNDS } from "@/lib/lagos";
 import {
@@ -43,12 +45,12 @@ const PROFILE_HINTS: Record<string, string> = {
 
 // Score bands, best first. The map pins, list and tiles all use these.
 const BANDS = [
-  { min: 4, label: "4.0+", color: "#008751" },
-  { min: 3, label: "3.0–3.9", color: "#8FAE1B" },
-  { min: 2, label: "2.0–2.9", color: "#E8912B" },
+  { min: 4, label: "4.0+", color: "#57B12D" },
+  { min: 3, label: "3.0–3.9", color: "#D9AE1A" },
+  { min: 2, label: "2.0–2.9", color: "#E8792B" },
   { min: -Infinity, label: "Under 2", color: "#D64545" },
 ];
-const NO_DATA_COLOR = "#A9B7B0";
+const NO_DATA_COLOR = "#B5B5B5";
 
 const scoreColor = (score: number | null): string =>
   score == null ? NO_DATA_COLOR : BANDS.find((b) => score >= b.min)!.color;
@@ -291,17 +293,7 @@ export default function NeighbourhoodDashboard({
 
   return (
     <div className="gd-page">
-      <nav className="gd-nav">
-        <Link href="/" className="gd-brand">
-          <span className="gd-brand-mark">C</span>
-          CheckArea
-        </Link>
-        <Link href="/neighbourhood" className="gd-nav-link gd-hide-sm">
-          Explore
-        </Link>
-        <Link href="/#how" className="gd-nav-link gd-hide-sm">
-          How scores work
-        </Link>
+      <SiteNav>
         <div className="gd-search">
           <span aria-hidden>⌕</span>
           <input
@@ -320,13 +312,12 @@ export default function NeighbourhoodDashboard({
           ⚖<span className="gd-compare-label"> Compare</span>
           {compareSlugs.length > 0 && <span className="gd-count">{compareSlugs.length}</span>}
         </button>
-        <Link href="/form" className="gd-btn gd-btn-primary gd-hide-sm">
-          + Add a review
-        </Link>
-      </nav>
+      </SiteNav>
 
       <section className="gd-hero">
-        <h1>Find your Lagos neighbourhood</h1>
+        <h1>
+          Find your <span className="gd-hl">Lagos neighbourhood</span>
+        </h1>
         <p>
           Scores from residents and map data. Tell us what you&apos;re looking
           for.
@@ -822,6 +813,7 @@ export default function NeighbourhoodDashboard({
           </div>
         </section>
       )}
+      <SiteFooter />
     </div>
   );
 }
