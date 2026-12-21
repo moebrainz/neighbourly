@@ -148,7 +148,9 @@ export default function Leaderboard(p: Props) {
     </div>
   );
 
-  const cols = CATEGORIES;
+  // Table and phone strip show only the resident-rated categories. Emergency
+  // access and amenities (map data) stay in the area detail and Compare.
+  const cols = CATEGORIES.filter((c) => c.source === "res");
   const detailFor = (n: Area) => (
     <AreaDetail
       n={n}
@@ -207,7 +209,7 @@ export default function Leaderboard(p: Props) {
                       </th>
                     );
                   })}
-                  <th scope="col" className="l" aria-sort={p.sort === "reviews" ? "descending" : undefined}>
+                  <th scope="col" aria-sort={p.sort === "reviews" ? "descending" : undefined}>
                     <button type="button" className={p.sort === "reviews" ? "on" : ""} onClick={() => p.onSort("reviews")}>
                       Reviews
                       <Icon name={p.sort === "reviews" ? "arrow-down" : "arrow-up-down"} size={12} />
@@ -250,9 +252,7 @@ export default function Leaderboard(p: Props) {
                             </td>
                           );
                         })}
-                        <td className="l">
-                          <ConfidenceTag n={n} />
-                        </td>
+                        <td className="ex-revn">{n.reviews}</td>
                         <td>{compareBox(n)}</td>
                       </tr>
                       {on && (
