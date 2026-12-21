@@ -229,7 +229,7 @@
 .ex-pc-name b { color: var(--navy); font-weight: 600; font-size: 16px; }
 .ex-pc.un .ex-pc-name b { font-weight: 500; }
 .ex-pc-name small { color: var(--muted); font-size: 13px; }
-.ex-heat { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; }
+.ex-heat { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
 .ex-heat > span { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 0; border-radius: 0; font-size: 11px; }
 .ex-heat .good { background: rgba(22, 163, 74, 0.12); color: var(--good-t); }
 .ex-heat .fair { background: rgba(214, 158, 54, 0.16); color: var(--fair-t); }
@@ -465,3 +465,4 @@
 .ex-nets + .ex-note { margin-top: 12px; }
 .ex-pband { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 13px; }
 .ex-pband b { font-family: var(--hd); }
+.ex-table td.ex-revn { font-family: var(--hd); font-weight: 700; font-size: 14px; }
