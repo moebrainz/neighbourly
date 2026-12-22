@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const UPDATED = "20 December 2026";
+const UPDATED = "22 December 2026";
 
 const SECTIONS = [
   { id: "short", title: "The short version" },
@@ -85,7 +85,10 @@ export default function PrivacyPage() {
           don&apos;t lose them if you close the page. They&apos;re deleted when you send the review. They never leave
           your device until you press send.
         </p>
-        <p>CheckArea doesn&apos;t set cookies of its own.</p>
+        <p>
+          CheckArea sets one cookie of its own. It remembers which city you chose, Lagos or Abuja, for a year, so
+          we don&apos;t have to ask each time. It says nothing else about you.
+        </p>
         <h3>Your location</h3>
         <p>
           On the home page you can press &ldquo;Show the area nearest me&rdquo;. Your browser then asks whether to share

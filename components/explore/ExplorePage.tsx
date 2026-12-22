@@ -25,9 +25,11 @@ import {
   type Filters,
   type SortId,
 } from "@/lib/explore";
+import { unitLabel, type City } from "@/lib/cities";
 import { getProfile, type Profile } from "@/lib/profiles";
 
 interface Props {
+  city: City;
   neighbourhoods: Area[];
   loadError?: boolean;
   /** "Best for" view to start with, from the ?for= URL parameter. */
@@ -39,7 +41,7 @@ interface Props {
 const INITIAL_ROWS = 10;
 const isNarrow = () => window.matchMedia("(max-width: 760px)").matches;
 
-export default function ExplorePage({ neighbourhoods: all, loadError = false, initialProfile = null, initialArea = null }: Props) {
+export default function ExplorePage({ city, neighbourhoods: all, loadError = false, initialProfile = null, initialArea = null }: Props) {
   const router = useRouter();
   const [profile, setProfileState] = useState<Profile | null>(getProfile(initialProfile));
   const [sort, setSort] = useState<SortId>("rated");
@@ -62,9 +64,10 @@ export default function ExplorePage({ neighbourhoods: all, loadError = false, in
     [all, filters, profile, sort],
   );
 
-  // Keep ?for= and ?area= in the URL so a view can be shared.
+  // Keep ?city=, ?for= and ?area= in the URL so a view can be shared.
   const syncUrl = (p: Profile | null, area: string | null) => {
     const url = new URL(window.location.href);
+    url.searchParams.set("city", city.id);
     if (p) url.searchParams.set("for", p.id);
     else url.searchParams.delete("for");
     if (area) url.searchParams.set("area", area);
@@ -146,7 +149,7 @@ export default function ExplorePage({ neighbourhoods: all, loadError = false, in
       <div className="ex-wrap ex-top-in">
         <div>
           <h1>
-            Find your place in <em>Lagos.</em>
+            Find your place in <em>{city.name}.</em>
           </h1>
           <p className="ex-lede">
             Make informed decisions about where to live, invest, or establish your business with neighbourhood
@@ -155,6 +158,7 @@ export default function ExplorePage({ neighbourhoods: all, loadError = false, in
         </div>
         <div className="ex-top-s">
           <SearchBox
+            city={city}
             areas={all}
             query={filters.query}
             onQuery={(q) => {
@@ -183,7 +187,7 @@ export default function ExplorePage({ neighbourhoods: all, loadError = false, in
   if (loadError || all.length === 0) {
     return (
       <div className="ex">
-        <SiteNav>
+        <SiteNav active="explore" city={city}>
           <button type="button" className="hp-btn hp-btn-ghost ex-compare-btn" onClick={openCompare}>
             <Icon name="scale" size={16} />
             Compare{compare.length > 0 ? ` (${compare.length})` : ""}
@@ -216,7 +220,7 @@ export default function ExplorePage({ neighbourhoods: all, loadError = false, in
   return (
     <div className="ex">
       <a className="ex-skip" href="#areas">Skip to neighbourhoods</a>
-      <SiteNav>
+      <SiteNav active="explore" city={city}>
           <button type="button" className="hp-btn hp-btn-ghost ex-compare-btn" onClick={openCompare}>
             <Icon name="scale" size={16} />
             Compare{compare.length > 0 ? ` (${compare.length})` : ""}
@@ -224,7 +228,7 @@ export default function ExplorePage({ neighbourhoods: all, loadError = false, in
         </SiteNav>
       {hero}
       <div className="ex-wrap ex-blk">
-        <StatCards areas={all} profile={profile} />
+        <StatCards city={city} areas={all} profile={profile} />
       </div>
 
       <div className="ex-wrap ex-blk ex-viewseg">
@@ -245,6 +249,7 @@ export default function ExplorePage({ neighbourhoods: all, loadError = false, in
 
       <div className="ex-wrap ex-blk ex-main" data-view={view} id="areas">
         <Leaderboard
+          city={city}
           rows={rows}
           total={all.length}
           reviewedCount={reviewedCount}
@@ -266,12 +271,12 @@ export default function ExplorePage({ neighbourhoods: all, loadError = false, in
         />
         <aside className="ex-side">
           <div className="ex-mapcard">
-            <ExploreMap areas={all} profile={profile} selected={selectedArea} onSelect={selectAndReveal} />
+            <ExploreMap key={city.id} city={city} areas={all} profile={profile} selected={selectedArea} onSelect={selectAndReveal} />
             {selectedArea && (
               <div className="ex-mapsel">
                 <div>
                   <b>{displayName(selectedArea.name)}</b>
-                  <small>{selectedArea.lga} LGA</small>
+                  <small>{unitLabel(selectedArea.lga)}</small>
                   <ConfidenceTag n={selectedArea} short />
                 </div>
                 <ScoreBadge v={intentScore(selectedArea, profile)} size="lg" />

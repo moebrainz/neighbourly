@@ -1,5 +1,5 @@
-// Imports Lagos hospitals, police and fire stations, markets and other
-// amenities from OpenStreetMap into the `places` collection.
+// Imports hospitals, police and fire stations, markets and other
+// amenities in every city we cover from OpenStreetMap into the `places` collection.
 //
 //   pnpm import:places
 //
@@ -7,13 +7,21 @@
 // their OpenStreetMap id, and places removed from OpenStreetMap are deleted.
 import mongoose from "mongoose";
 import connectToDatabase from "@/lib/mongodb";
-import { fetchOverpass, parseOverpass } from "@/lib/osm";
+import { CITY_LIST } from "@/lib/cities";
+import { buildOverpassQuery, fetchOverpass, parseOverpass, type ParsedPlace } from "@/lib/osm";
 import Place from "@/models/Place";
 
 async function main() {
   console.log("Downloading places from OpenStreetMap (this can take a minute)...");
-  const places = parseOverpass(await fetchOverpass());
-  if (places.length === 0) throw new Error("OpenStreetMap returned no places.");
+  const places: ParsedPlace[] = [];
+  for (const city of CITY_LIST) {
+    const found = parseOverpass(await fetchOverpass(buildOverpassQuery(city.bounds)));
+    // Stop here, before anything is saved: a city with no results would
+    // otherwise have all its stored places deleted as stale below.
+    if (found.length === 0) throw new Error(`OpenStreetMap returned no places for ${city.name}.`);
+    console.log(`  ${city.name}: ${found.length} places`);
+    places.push(...found);
+  }
 
   const byCategory: Record<string, number> = {};
   for (const p of places) byCategory[p.category] = (byCategory[p.category] ?? 0) + 1;

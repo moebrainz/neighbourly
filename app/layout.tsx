@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "CheckArea - Rate Your Neighbourhood",
   description:
-    "Compare Lagos neighbourhoods on safety, power, flooding, emergency access, amenities and mobile network before you move, buy or open a business.",
+    "Compare Lagos and Abuja neighbourhoods on safety, power, flooding, emergency access, amenities and mobile network before you move, buy or open a business.",
   openGraph: {
     siteName: "CheckArea",
     type: "website",

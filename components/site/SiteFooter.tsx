@@ -40,7 +40,7 @@ export default function SiteFooter() {
         <Link href="/" className="hp-brand">
           <i>C</i>CheckArea
         </Link>
-        <p>Lagos neighbourhood data for renters, buyers and businesses.</p>
+        <p>Neighbourhood data for Lagos and Abuja, for renters, buyers and businesses.</p>
       </div>
       <nav className="hp-footer-cols" aria-label="Footer">
         {COLUMNS.map((c) => (

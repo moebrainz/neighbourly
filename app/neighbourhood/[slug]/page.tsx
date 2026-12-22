@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteFooter from "@/components/site/SiteFooter";
+import { cityOfUnit, unitLabel } from "@/lib/cities";
 import SiteNav from "@/components/site/SiteNav";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -60,8 +61,8 @@ export async function generateMetadata({
     title: `${n.name}, ${n.lga}: living there, rated by residents | CheckArea`,
     description:
       n.scores && n.overall != null
-        ? `${n.name} in ${n.lga} LGA scores ${n.overall.toFixed(1)}/5 from ${n.reviews} resident review${n.reviews === 1 ? "" : "s"}: power ${n.scores.power}, security ${n.scores.security}, flooding ${n.scores.flooding}, network ${n.scores.network}.`
-        : `${n.name} in ${n.lga} LGA, Lagos: drive times to the nearest hospital, police and fire station, and amenities nearby. Live there? Add the first review.`,
+        ? `${n.name} in ${unitLabel(n.lga)} scores ${n.overall.toFixed(1)}/5 from ${n.reviews} resident review${n.reviews === 1 ? "" : "s"}: power ${n.scores.power}, security ${n.scores.security}, flooding ${n.scores.flooding}, network ${n.scores.network}.`
+        : `${n.name} in ${unitLabel(n.lga)}, ${cityOfUnit(n.lga).name}: drive times to the nearest hospital, police and fire station, and amenities nearby. Live there? Add the first review.`,
   };
 }
 
@@ -76,16 +77,16 @@ export default async function NeighbourhoodDetailPage({
 
   return (
     <div className="nb-page">
-      <SiteNav />
+      <SiteNav city={cityOfUnit(n.lga)} />
       <div className="nb-wrap">
-        <Link href="/neighbourhood" className="nb-back">
-          ← All neighbourhoods
+        <Link href={`/neighbourhood?city=${cityOfUnit(n.lga).id}`} className="nb-back">
+          ← All {cityOfUnit(n.lga).name} neighbourhoods
         </Link>
 
         <div className="nb-header">
           <div>
             <h1 className="nb-title">{n.name}</h1>
-            <div className="nb-sub">{n.lga} LGA, Lagos</div>
+            <div className="nb-sub">{unitLabel(n.lga)}, {cityOfUnit(n.lga).name}</div>
           </div>
           {n.overall != null && (
             <div className="nb-overall" style={{ color: scoreColor(n.overall) }}>
@@ -126,7 +127,7 @@ export default async function NeighbourhoodDetailPage({
             return (
               <Link
                 key={p.id}
-                href={`/neighbourhood?for=${p.id}`}
+                href={`/neighbourhood?city=${cityOfUnit(n.lga).id}&for=${p.id}`}
                 className="nb-tile nb-tile-link"
               >
                 <div className="nb-tile-label">
@@ -330,7 +331,7 @@ export default async function NeighbourhoodDetailPage({
           <Link href={`/form?estate=${encodeURIComponent(n.name)}&lga=${encodeURIComponent(n.lga)}`} className="nb-btn">
             + Review {n.name}
           </Link>
-          <Link href="/neighbourhood" className="nb-btn nb-btn-ghost">
+          <Link href={`/neighbourhood?city=${cityOfUnit(n.lga).id}`} className="nb-btn nb-btn-ghost">
             Compare other areas
           </Link>
         </div>

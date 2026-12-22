@@ -1,3 +1,4 @@
+import { cityOfUnit } from "@/lib/cities";
 import connectToDatabase from "@/lib/mongodb";
 import NeighbourhoodAccess from "@/models/NeighbourhoodAccess";
 import Place from "@/models/Place";
@@ -42,8 +43,9 @@ export async function geocodeArea(
   lga: string,
 ): Promise<[number, number] | null> {
   if (!MAPBOX_TOKEN) return null;
-  const q = encodeURIComponent(`${name}, ${lga}, Lagos, Nigeria`);
-  const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${q}.json?country=ng&limit=1&proximity=3.4,6.5&access_token=${MAPBOX_TOKEN}`;
+  const city = cityOfUnit(lga);
+  const q = encodeURIComponent(`${name}, ${lga}, ${city.name}, Nigeria`);
+  const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${q}.json?country=ng&limit=1&proximity=${city.center.join(",")}&access_token=${MAPBOX_TOKEN}`;
   const res = await fetch(url);
   if (!res.ok) return null;
   const data = await res.json();

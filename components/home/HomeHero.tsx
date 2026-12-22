@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import LagosMap, { type MapPoint } from "@/components/LagosMap";
+import CityMap, { type MapPoint } from "@/components/CityMap";
 import Icon from "@/components/explore/Icon";
 import AreaCard from "@/components/home/AreaCard";
 import HomeSearch, { type SearchArea } from "@/components/home/HomeSearch";
-import LagosSketch, { type SketchPin } from "@/components/home/LagosSketch";
+import CitySketch, { type SketchPin } from "@/components/home/CitySketch";
 import type { NeighbourhoodSummary } from "@/lib/neighbourhoodTypes";
-import { LAGOS_BOUNDS } from "@/lib/lagos";
+import { cityAt, type City } from "@/lib/cities";
 import { centreOf, displayName, f1 } from "@/lib/home";
 
 const LIME = "#57B12D";
@@ -22,15 +22,11 @@ function km([lng1, lat1]: [number, number], [lng2, lat2]: [number, number]): num
   return Math.sqrt(x * x + y * y) * 111.32;
 }
 
-const inLagos = ([lng, lat]: [number, number]) =>
-  lng >= LAGOS_BOUNDS.west && lng <= LAGOS_BOUNDS.east && lat >= LAGOS_BOUNDS.south && lat <= LAGOS_BOUNDS.north;
-
 type Locating = "idle" | "asking" | "found" | "denied" | "outside" | "failed" | "unsupported";
 
 const LOCATE_MESSAGE: Partial<Record<Locating, string>> = {
   asking: "Finding your location…",
   denied: "Location is turned off for this site in your browser.",
-  outside: "You seem to be outside Lagos. CheckArea only covers Lagos for now.",
   failed: "We couldn't get your location just now.",
   unsupported: "Your browser can't share your location.",
 };
@@ -54,9 +50,11 @@ function useOverlayPadding(panel: RefObject<HTMLElement>, card: RefObject<HTMLEl
 }
 
 export default function HomeHero({
+  city,
   areas,
   featured,
 }: {
+  city: City;
   areas: NeighbourhoodSummary[];
   featured: NeighbourhoodSummary | null;
 }) {
@@ -67,9 +65,11 @@ export default function HomeHero({
 
   // Which area the card shows: the highest-scoring one at first, then the one
   // nearest the visitor (if they share their location) or the pin they pick.
-  const [selected, setSelected] = useState<string | null>(featured?.slug ?? null);
-  const [reason, setReason] = useState<string | undefined>(featured ? "Highest score so far" : undefined);
+  const [selected, setSelected] = useState<string | null>(featured?.slug ?? areas[0]?.slug ?? null);
+  const [reason, setReason] = useState<string | undefined>(featured ? "Highest score so far" : "Waiting for its first review");
   const [locating, setLocating] = useState<Locating>("idle");
+  /** Another city we cover that the visitor is in, if any. */
+  const [elsewhere, setElsewhere] = useState<City | null>(null);
   const picked = useRef(false);
   const area = areas.find((n) => n.slug === selected) ?? null;
 
@@ -86,7 +86,11 @@ export default function HomeHero({
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           const me: [number, number] = [pos.coords.longitude, pos.coords.latitude];
-          if (!inLagos(me)) return setLocating("outside");
+          const here = cityAt(me);
+          if (here?.id !== city.id) {
+            setElsewhere(here);
+            return setLocating("outside");
+          }
           let best: { slug: string; d: number } | null = null;
           for (const n of areas) {
             const c = centreOf(n);
@@ -105,7 +109,7 @@ export default function HomeHero({
         { timeout: 10000, maximumAge: 10 * 60 * 1000 },
       );
     },
-    [areas],
+    [areas, city],
   );
 
   // Only ask the browser by itself if the visitor has already allowed location
@@ -149,7 +153,9 @@ export default function HomeHero({
     <header className="hp-hero">
       <div className="hp-hero-map">
         {padding && (
-          <LagosMap
+          <CityMap
+            key={city.id}
+            city={city}
             points={points}
             selectedSlug={selected}
             onSelect={pick}
@@ -157,13 +163,13 @@ export default function HomeHero({
             fitPoints
             zoomOnSelect={false}
             scrollZoom={false}
-            fallback={<LagosSketch pins={pins} showNames onSelect={pick} />}
+            fallback={<CitySketch city={city} pins={pins} showNames onSelect={pick} />}
           />
         )}
       </div>
 
       <div className="hp-hero-panel" ref={panelRef}>
-        <p className="hp-eyebrow">Lagos neighbourhood intelligence</p>
+        <p className="hp-eyebrow">{city.name} neighbourhood intelligence</p>
         <h1 className="hp-h1">
           Check the area <span className="hp-hl">before you move.</span>
         </h1>
@@ -171,7 +177,7 @@ export default function HomeHero({
           Make smarter decisions about where to live, invest or set up your business, with
           neighbourhood insights on safety, power, flooding, transport and everyday amenities.
         </p>
-        <HomeSearch areas={searchAreas} />
+        <HomeSearch city={city} areas={searchAreas} />
         <div className="hp-ctas">
           <Link href="/neighbourhood" className="hp-btn">
             Explore neighbourhoods <Icon name="arrow-right" size={16} />
@@ -204,7 +210,15 @@ export default function HomeHero({
                 </button>
               )}
               <p role="status" aria-live="polite">
-                {LOCATE_MESSAGE[locating] ?? ""}
+                {locating !== "outside" ? (
+                  LOCATE_MESSAGE[locating] ?? ""
+                ) : elsewhere ? (
+                  <>
+                    You seem to be in {elsewhere.name}. <a href={`/?city=${elsewhere.id}`}>Switch to {elsewhere.name}</a>
+                  </>
+                ) : (
+                  "You seem to be outside the cities CheckArea covers."
+                )}
               </p>
             </div>
           </AreaCard>

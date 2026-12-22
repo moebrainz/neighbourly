@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Icon, { type IconName } from "@/components/explore/Icon";
 import { SectionHead } from "@/components/home/HomeStory";
+import type { City } from "@/lib/cities";
 import { MIN_RELIABLE_REVIEWS, SCORE_KEYS } from "@/lib/neighbourhoodTypes";
 import { formatDate, type HomeData } from "@/lib/home";
 
@@ -72,11 +73,11 @@ const RATE: [IconName, string][] = [
   ["ambulance", "Emergency access"],
 ];
 
-export function HomeReviewCta({ data }: { data: HomeData }) {
+export function HomeReviewCta({ city, data }: { city: City; data: HomeData }) {
   return (
     <section className="hp-sec hp-cta" aria-labelledby="hp-cta-title">
       <div>
-        <p className="hp-eyebrow">Lived in Lagos?</p>
+        <p className="hp-eyebrow">Lived in {city.name}?</p>
         <h2 id="hp-cta-title" className="hp-h2">
           You know your neighbourhood <span className="hp-hl">better than anyone.</span>
         </h2>

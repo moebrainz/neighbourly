@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Icon, { type IconName } from "@/components/explore/Icon";
-import LagosSketch, { type SketchPin } from "@/components/home/LagosSketch";
+import CitySketch, { type SketchPin } from "@/components/home/CitySketch";
 import { MIN_RELIABLE_REVIEWS, type NeighbourhoodSummary } from "@/lib/neighbourhoodTypes";
 import { AMENITY_RADIUS_KM } from "@/lib/placeCategories";
+import { cityOfUnit, unitLabel, type City } from "@/lib/cities";
 import {
   SCORE_ICON,
   SCORE_LABEL,
@@ -124,7 +125,7 @@ function SpotCard({ area }: { area: NeighbourhoodSummary }) {
       {centre && (
         <div className="hp-spot-map">
           {/* Lime pin, as on the other maps. */}
-          <LagosSketch focus={centre} pins={[{ slug: area.slug, name, center: centre, label: "", established: true }]} />
+          <CitySketch city={cityOfUnit(area.lga)} focus={centre} pins={[{ slug: area.slug, name, center: centre, label: "", established: true }]} />
         </div>
       )}
       <div className="hp-spot-body">
@@ -135,7 +136,7 @@ function SpotCard({ area }: { area: NeighbourhoodSummary }) {
                 {name}
               </Link>
             </h3>
-            <small>{area.lga} LGA</small>
+            <small>{unitLabel(area.lga)}</small>
           </div>
           {area.overall != null && (
             <p className="hp-spot-score" aria-label={`Overall ${f1(area.overall)} out of 5`}>
@@ -195,7 +196,7 @@ export function HomeSpotlights({ data }: { data: HomeData }) {
   );
 }
 
-export function HomeCoverage({ data }: { data: HomeData }) {
+export function HomeCoverage({ city, data }: { city: City; data: HomeData }) {
   const early = data.reviewed.filter((n) => n.reviews < MIN_RELIABLE_REVIEWS).length;
   const established = data.reviewed.length - early;
   const pins: SketchPin[] = data.all.flatMap((n) => {
@@ -216,7 +217,7 @@ export function HomeCoverage({ data }: { data: HomeData }) {
         <SectionHead
           id="hp-cover-title"
           eyebrow="Coverage"
-          title={<>Help us build a better picture <span className="hp-hl">of Lagos.</span></>}
+          title={<>Help us build a better picture <span className="hp-hl">of {city.name}.</span></>}
           sub="Some neighbourhoods have resident feedback. Others are listed and waiting for people like you to share what everyday life is really like."
         />
         <ul className="hp-legend" aria-label="Map key">
@@ -230,7 +231,7 @@ export function HomeCoverage({ data }: { data: HomeData }) {
             <i className="hp-lg-listed" aria-hidden /> Listed, waiting for residents <b>{data.listedOnly.length}</b>
           </li>
         </ul>
-        <ul className="hp-lgas" aria-label="Areas reviewed per LGA">
+        <ul className="hp-lgas" aria-label={`Areas reviewed per ${city.unit}`}>
           {data.byLga.slice(0, 6).map((l) => (
             <li key={l.lga}>
               <span>{l.lga}</span>
@@ -245,7 +246,7 @@ export function HomeCoverage({ data }: { data: HomeData }) {
         </ul>
         <div className="hp-ctas">
           <Link href="/neighbourhood" className="hp-btn">
-            Explore Lagos coverage
+            Explore {city.name} coverage
           </Link>
           <Link href="/form" className="hp-btn hp-btn-ghost">
             Review your neighbourhood
@@ -253,7 +254,7 @@ export function HomeCoverage({ data }: { data: HomeData }) {
         </div>
       </div>
       <div className="hp-cover-map">
-        <LagosSketch pins={pins} showNames label={`Map of Lagos: ${data.reviewed.length} reviewed areas and ${data.listedOnly.length} listed areas`} />
+        <CitySketch city={city} pins={pins} showNames label={`Map of ${city.name}: ${data.reviewed.length} reviewed areas and ${data.listedOnly.length} listed areas`} />
       </div>
     </section>
   );

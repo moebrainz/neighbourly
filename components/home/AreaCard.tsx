@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import Icon from "@/components/explore/Icon";
 import type { NeighbourhoodSummary, ScoreKey } from "@/lib/neighbourhoodTypes";
+import { unitLabel } from "@/lib/cities";
 import { SCORE_ICON, SCORE_LABEL, confidence, displayName, f1, plural, tone, toneWord } from "@/lib/home";
 
 const SHOWN: ScoreKey[] = ["power", "security", "flooding"];
@@ -30,7 +31,7 @@ export default function AreaCard({
       {note && <p className="hp-ac-note">{note}</p>}
       <div className="hp-ac-top">
         <div>
-          <small>{area.lga} LGA</small>
+          <small>{unitLabel(area.lga)}</small>
           <p className="hp-ac-name">{name}</p>
         </div>
         {scored && (
