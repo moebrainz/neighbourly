@@ -1,15 +1,17 @@
 "use client";
 
 import { useMemo } from "react";
-import LagosMap, { type MapHighlight, type MapPoint } from "@/components/LagosMap";
+import CityMap, { type MapHighlight, type MapPoint } from "@/components/CityMap";
 import { ICONS } from "./Icon";
 import { EMERGENCY_STYLE } from "./AreaDetail";
 import { BAND_COLOR, areaCenter, band, displayName, fmt, intentScore, type Area } from "@/lib/explore";
-import { LAGOS_BOUNDS } from "@/lib/lagos";
+import CitySketch from "@/components/home/CitySketch";
+import type { City } from "@/lib/cities";
 import { EMERGENCY_CATEGORIES } from "@/lib/placeCategories";
 import type { Profile } from "@/lib/profiles";
 
 interface Props {
+  city: City;
   areas: Area[];
   profile: Profile | null;
   selected: Area | null;
@@ -17,10 +19,10 @@ interface Props {
 }
 
 // Position on the schematic map shown when Mapbox can't load.
-const position = (n: Area) => {
+const position = (n: Area, city: City) => {
   const c = areaCenter(n);
   if (!c) return null;
-  const { west, east, south, north } = LAGOS_BOUNDS;
+  const { west, east, south, north } = city.core;
   return {
     x: Math.min(96, Math.max(4, ((c[0] - west) / (east - west)) * 100)),
     y: Math.min(92, Math.max(6, ((north - c[1]) / (north - south)) * 100)),
@@ -40,7 +42,7 @@ export function MapLegend({ profile }: { profile: Profile | null }) {
 }
 
 /** The Mapbox map (or a schematic fallback) with one pin per area, coloured by score. */
-export default function ExploreMap({ areas, profile, selected, onSelect }: Props) {
+export default function ExploreMap({ city, areas, profile, selected, onSelect }: Props) {
   const points: MapPoint[] = useMemo(
     () =>
       areas.flatMap((n) => {
@@ -66,22 +68,20 @@ export default function ExploreMap({ areas, profile, selected, onSelect }: Props
   }, [selected]);
 
   return (
-    <div className="ex-map" aria-label="Map of Lagos neighbourhoods">
+    <div className="ex-map" aria-label={`Map of ${city.name} neighbourhoods`}>
       <div className="ex-map-loading" aria-hidden>Loading map…</div>
-      <LagosMap
+      <CityMap
+        city={city}
         points={points}
         selectedSlug={selected?.slug ?? null}
         onSelect={onSelect}
         highlights={highlights}
         fallback={
           <div className="ex-map-fallback">
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-              <path d="M 0 75 Q 20 65 35 70 Q 50 75 60 72 Q 75 68 90 74 L 100 78 L 100 100 L 0 100 Z" fill="#CFE3EE" />
-              <path d="M 55 62 Q 60 58 65 60 Q 70 62 72 65 Q 68 68 62 66 Z" fill="#CFE3EE" />
-            </svg>
+            <CitySketch city={city} pins={[]} stretch />
             <p className="ex-map-note">Interactive map unavailable. Showing approximate positions.</p>
             {areas.map((n) => {
-              const pos = position(n);
+              const pos = position(n, city);
               if (!pos) return null;
               const s = intentScore(n, profile);
               const on = selected?.slug === n.slug;

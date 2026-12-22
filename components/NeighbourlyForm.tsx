@@ -7,7 +7,7 @@ import NetworkRating from "./NetworkRating";
 import SiteFooter from "./site/SiteFooter";
 import SiteNav from "./site/SiteNav";
 import StarRating from "./StarRating";
-import { LAGOS_LGAS } from "@/lib/lagos";
+import { CITIES, CITY_LIST, cityOfUnit, type CityId } from "@/lib/cities";
 import { POWER_BANDS } from "@/lib/neighbourhoodTypes";
 
 const STEPS: Step[] = [
@@ -18,7 +18,7 @@ const STEPS: Step[] = [
   { id: 5, label: "Submit", short: "05" },
 ];
 
-const LGAS = LAGOS_LGAS;
+const LGAS: string[] = CITY_LIST.flatMap((c) => [...c.units]);
 
 const initialFormData: FormData = {
   lga: "",
@@ -42,7 +42,7 @@ const initialFormData: FormData = {
   anonymous: true,
 };
 
-export default function NeighbourlyForm() {
+export default function NeighbourlyForm({ initialCity }: { initialCity?: CityId }) {
   const [step, setStep] = useState(1);
   const [animating, setAnimating] = useState(false);
   const [direction, setDirection] = useState<"forward" | "back">("forward");
@@ -55,6 +55,9 @@ export default function NeighbourlyForm() {
   const [showSuggestions, setShowSuggestions] = useState(false);
 
   const [formData, setFormData] = useState<FormData>(initialFormData);
+  // Follows the chosen LGA or area council (e.g. from a link or saved draft).
+  const [pickedCity, setPickedCity] = useState<CityId>(initialCity ?? "lagos");
+  const city = formData.lga ? cityOfUnit(formData.lga) : CITIES[pickedCity];
   const [isMounted, setIsMounted] = useState(false);
 
   // Load from localStorage on mount
@@ -73,7 +76,7 @@ export default function NeighbourlyForm() {
     const params = new URLSearchParams(window.location.search);
     const estate = params.get("estate");
     const lga = params.get("lga");
-    if (estate && lga && (LGAS as readonly string[]).includes(lga)) {
+    if (estate && lga && LGAS.includes(lga)) {
       // Start fresh: a saved draft may be for a different area.
       setFormData({ ...initialFormData, estate: estate.slice(0, 120), lga });
       setStep(1);
@@ -121,9 +124,10 @@ export default function NeighbourlyForm() {
       setIsSearching(true);
       try {
         const query = encodeURIComponent(formData.estate);
+        const { west, south, east, north } = city.bounds;
         const token = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
         const res = await fetch(
-          `https://api.mapbox.com/geocoding/v5/mapbox.places/${query}.json?country=ng&limit=10&types=neighborhood,locality,place,address,poi&access_token=${token}`
+          `https://api.mapbox.com/geocoding/v5/mapbox.places/${query}.json?country=ng&bbox=${west},${south},${east},${north}&limit=10&types=neighborhood,locality,place,address,poi&access_token=${token}`
         );
         const data = await res.json();
         if (data.features) {
@@ -142,7 +146,7 @@ export default function NeighbourlyForm() {
     }, 600);
 
     return () => clearTimeout(timer);
-  }, [formData.estate, showSuggestions]);
+  }, [formData.estate, showSuggestions, city]);
 
   const update = (key: keyof FormData, val: FormData[keyof FormData]) =>
     setFormData((prev) => ({ ...prev, [key]: val }));
@@ -239,13 +243,13 @@ export default function NeighbourlyForm() {
   if (submitted) {
     return (
       <>
-      <SiteNav />
+      <SiteNav city={city} />
       <div className="app">
         <div className="success-screen">
           <div className="success-icon">✓</div>
           <h2>Review Submitted</h2>
           <p>
-            Your data helps thousands of Lagos renters make smarter housing
+            Your data helps renters in Lagos and Abuja make smarter housing
             decisions.
           </p>
           <div className="success-meta">
@@ -267,7 +271,7 @@ export default function NeighbourlyForm() {
 
   return (
     <Toast.Provider swipeDirection="down">
-      <SiteNav />
+      <SiteNav city={city} />
       <div className="app">
         <header className="form-intro">
           <p className="form-eyebrow">.rate your neighbourhood</p>
@@ -307,16 +311,40 @@ export default function NeighbourlyForm() {
             </div>
 
             <div className="field">
+              <label id="city-label">
+                City <span className="req">*</span>
+              </label>
+              <div className="tenure-pills" role="group" aria-labelledby="city-label">
+                {CITY_LIST.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={`pill ${c.id === city.id ? "selected" : ""}`}
+                    aria-pressed={c.id === city.id}
+                    onClick={() => {
+                      if (c.id === city.id) return;
+                      setPickedCity(c.id);
+                      // The old area can't be in the new city.
+                      setFormData((prev) => ({ ...prev, lga: "", estate: "", lng: undefined, lat: undefined }));
+                    }}
+                  >
+                    {c.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="field">
               <label>
-                Local Government Area (LGA) <span className="req">*</span>
+                {city.unit === "LGA" ? "Local Government Area (LGA)" : city.unit} <span className="req">*</span>
               </label>
               <div className="select-wrap">
                 <select
                   value={formData.lga}
                   onChange={(e) => update("lga", e.target.value)}
                 >
-                  <option value="">Select LGA</option>
-                  {LGAS.map((l) => (
+                  <option value="">Select {city.unit}</option>
+                  {city.units.map((l) => (
                     <option key={l}>{l}</option>
                   ))}
                 </select>
@@ -330,7 +358,7 @@ export default function NeighbourlyForm() {
               </label>
               <input
                 type="text"
-                placeholder="e.g. Iyana Ipaja Estate, Magodo Phase 2"
+                placeholder={city.example}
                 value={formData.estate}
                 onChange={(e) => {
                   // Typing by hand clears any location picked from search.
@@ -718,7 +746,7 @@ export default function NeighbourlyForm() {
 
       {/* Footer */}
       <div className="footer-note">
-        Free & open data · Built for Lagos renters · No ads, no agents
+        Free & open data · Built for renters · No ads, no agents
       </div>
 
       <Toast.Root

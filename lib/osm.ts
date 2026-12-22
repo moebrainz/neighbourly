@@ -1,4 +1,4 @@
-import { LAGOS_BOUNDS } from "@/lib/lagos";
+import type { Bounds } from "@/lib/cities";
 import { categorise, PLACE_LABELS, type PlaceCategory } from "@/lib/placeCategories";
 
 export const OVERPASS_URLS = (
@@ -17,8 +17,8 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** Overpass query for every place type we use, inside the Lagos bounding box. */
-export function buildOverpassQuery(bounds = LAGOS_BOUNDS): string {
+/** Overpass query for every place type we use, inside a bounding box. */
+export function buildOverpassQuery(bounds: Bounds): string {
   const bbox = `${bounds.south},${bounds.west},${bounds.north},${bounds.east}`;
   return `[out:json][timeout:180];
 (
@@ -68,7 +68,7 @@ export function parseOverpass(json: { elements?: OverpassElement[] }): ParsedPla
   return Array.from(out.values());
 }
 
-export async function fetchOverpass(query = buildOverpassQuery()) {
+export async function fetchOverpass(query: string) {
   const maxAttempts = Number(process.env.OVERPASS_ATTEMPTS || 8);
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {

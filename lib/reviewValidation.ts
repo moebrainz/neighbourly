@@ -1,4 +1,4 @@
-import { LAGOS_LGAS } from "@/lib/lagos";
+import { CITY_LIST } from "@/lib/cities";
 import { isPowerBand, type PowerBand } from "@/lib/neighbourhoodTypes";
 
 export interface ValidReview {
@@ -52,8 +52,8 @@ export function validateReview(body: unknown): Result {
   const errors: string[] = [];
 
   const lga = text(b.lga, 60);
-  if (!(LAGOS_LGAS as readonly string[]).includes(lga)) {
-    errors.push("Please choose a valid Lagos LGA.");
+  if (!CITY_LIST.some((c) => c.units.includes(lga))) {
+    errors.push("Please choose a valid LGA or area council.");
   }
 
   const estate = text(b.estate, 120);

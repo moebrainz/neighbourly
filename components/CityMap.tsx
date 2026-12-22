@@ -2,6 +2,7 @@
 
 import "mapbox-gl/dist/mapbox-gl.css";
 import type { Map as MapboxMap, Marker } from "mapbox-gl";
+import type { City } from "@/lib/cities";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export interface MapPoint {
@@ -24,7 +25,9 @@ export interface MapHighlight {
   coords: [number, number];
 }
 
-interface LagosMapProps {
+interface CityMapProps {
+  /** Fixed for the life of the map: give the component a `key` per city. */
+  city: City;
   points: MapPoint[];
   selectedSlug: string | null;
   onSelect: (slug: string) => void;
@@ -34,7 +37,7 @@ interface LagosMapProps {
   fallback: ReactNode;
   /** Space (px) kept clear on each side, e.g. under a panel laid over the map. With fitPoints it only applies to that first fit. */
   padding?: { top?: number; right?: number; bottom?: number; left?: number };
-  /** Zoom to show every point once they are placed (instead of a fixed zoom). */
+  /** Zoom to the city's built-up area once they are placed (instead of a fixed zoom). */
   fitPoints?: boolean;
   /** Fly to the selected area when the selection changes. */
   zoomOnSelect?: boolean;
@@ -43,9 +46,9 @@ interface LagosMapProps {
 }
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
-const LAGOS_CENTER: [number, number] = [3.42, 6.52];
 
-export default function LagosMap({
+export default function CityMap({
+  city,
   points,
   selectedSlug,
   onSelect,
@@ -55,7 +58,7 @@ export default function LagosMap({
   fitPoints = false,
   zoomOnSelect = true,
   scrollZoom = true,
-}: LagosMapProps) {
+}: CityMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapboxMap | null>(null);
   const markers = useRef(new Map<string, { marker: Marker; el: HTMLButtonElement }>());
@@ -80,7 +83,7 @@ export default function LagosMap({
         const m = new mapboxgl.Map({
           container: container.current,
           style: "mapbox://styles/mapbox/light-v11",
-          center: LAGOS_CENTER,
+          center: city.center,
           zoom: 10,
           attributionControl: true,
           scrollZoom,
@@ -158,8 +161,13 @@ export default function LagosMap({
     });
     if (fitPoints && !fitted.current && points.length > 1) {
       fitted.current = true;
-      const bounds = new mapboxgl.LngLatBounds(points[0].center, points[0].center);
-      points.forEach((p) => bounds.extend(p.center));
+      // Outlying towns (Bwari, Kuje) would shrink the city to a dot, so fit
+      // the built-up area; the rest is one zoom out.
+      const { west, east, south, north } = city.core;
+      const near = points.filter(({ center: [x, y] }) => x >= west && x <= east && y >= south && y <= north);
+      const start = (near[0] ?? points[0]).center;
+      const bounds = new mapboxgl.LngLatBounds(start, start);
+      near.forEach((p) => bounds.extend(p.center));
       const pad = (side: "top" | "right" | "bottom" | "left") => (padding?.[side] ?? 0) + 48;
       m.fitBounds(bounds, { padding: { top: pad("top"), right: pad("right"), bottom: pad("bottom"), left: pad("left") }, duration: 0, maxZoom: 12 });
       // Later camera moves keep clear of the same overlays.

@@ -7,7 +7,7 @@ import { AMENITY_RADIUS_KM } from "@/lib/placeCategories";
 import { PROFILES } from "@/lib/profiles";
 
 export const metadata: Metadata = {
-  title: "About CheckArea - Lagos neighbourhood data",
+  title: "About CheckArea - Lagos and Abuja neighbourhood data",
   description:
     "What CheckArea is, where its neighbourhood data comes from, and exactly how its scores are worked out.",
   alternates: { canonical: "/about" },
@@ -29,13 +29,13 @@ export default function AboutPage() {
       active="about"
       eyebrow="About CheckArea"
       title={<>Check the area <span>before you move.</span></>}
-      intro="CheckArea brings together what residents say about their neighbourhood with open map data, so you can see what everyday life in a Lagos area is like before you rent, buy or open a business there."
+      intro="CheckArea brings together what residents say about their neighbourhood with open map data, so you can see what everyday life in a Lagos or Abuja area is like before you rent, buy or open a business there."
       sections={SECTIONS}
     >
       <section id="what" aria-labelledby="what-h">
         <h2 id="what-h">What CheckArea is</h2>
         <p>
-          Moving to a new part of Lagos usually means relying on an agent, a friend of a friend, or
+          Moving to a new part of Lagos or Abuja usually means relying on an agent, a friend of a friend, or
           one visit on a dry afternoon. The things that matter most, like how many hours of light you
           get, whether the street floods in July, or how long it takes to reach a hospital, are hard
           to find out until you&apos;ve already signed.
@@ -45,7 +45,7 @@ export default function AboutPage() {
           add facts from map data, such as drive times to emergency services and how many markets,
           pharmacies and schools are nearby. It&apos;s free to use, and you don&apos;t need an account.
         </p>
-        <p>We&apos;re starting with Lagos and adding areas as residents review them.</p>
+        <p>We&apos;re starting with Lagos and Abuja, and adding areas as residents review them.</p>
       </section>
 
       <section id="who" aria-labelledby="who-h">
@@ -166,7 +166,7 @@ export default function AboutPage() {
       <section id="help" aria-labelledby="help-h">
         <h2 id="help-h">How you can help</h2>
         <p>
-          Every review makes the picture of Lagos a little clearer. If you know an area well, share what
+          Every review makes the picture of your city a little clearer. If you know an area well, share what
           it&apos;s really like. It takes a few minutes, and you can stay anonymous.
         </p>
         <div className="info-cta">

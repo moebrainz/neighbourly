@@ -1,4 +1,4 @@
-// Well-known Lagos neighbourhoods listed on the site before anyone has
+// Well-known neighbourhoods listed on the site before anyone has
 // reviewed them, so visitors can already compare emergency access and
 // amenities. Coordinates are approximate centres of each area, [lng, lat].
 // Names must match how residents type them in the review form so that
@@ -30,4 +30,28 @@ export const SEED_AREAS: SeedArea[] = [
   { name: "Egbeda", lga: "Alimosho", center: [3.2900, 6.5950] },
   { name: "Ikotun", lga: "Alimosho", center: [3.2650, 6.5500] },
   { name: "Ikorodu", lga: "Ikorodu", center: [3.5100, 6.6190] },
+
+  // Abuja (FCT). Approximate centres: check each one on the map before launch.
+  { name: "Maitama", lga: "Abuja Municipal", center: [7.494, 9.089] },
+  { name: "Asokoro", lga: "Abuja Municipal", center: [7.524, 9.044] },
+  { name: "Wuse", lga: "Abuja Municipal", center: [7.466, 9.062] },
+  { name: "Wuse 2", lga: "Abuja Municipal", center: [7.474, 9.079] },
+  { name: "Garki", lga: "Abuja Municipal", center: [7.488, 9.034] },
+  { name: "Utako", lga: "Abuja Municipal", center: [7.443, 9.066] },
+  { name: "Jabi", lga: "Abuja Municipal", center: [7.424, 9.058] },
+  { name: "Jahi", lga: "Abuja Municipal", center: [7.437, 9.096] },
+  { name: "Katampe", lga: "Abuja Municipal", center: [7.464, 9.107] },
+  { name: "Gwarinpa", lga: "Abuja Municipal", center: [7.404, 9.112] },
+  { name: "Life Camp", lga: "Abuja Municipal", center: [7.392, 9.078] },
+  { name: "Gudu", lga: "Abuja Municipal", center: [7.474, 9.004] },
+  { name: "Apo", lga: "Abuja Municipal", center: [7.496, 8.986] },
+  { name: "Lokogoma", lga: "Abuja Municipal", center: [7.456, 8.972] },
+  { name: "Lugbe", lga: "Abuja Municipal", center: [7.369, 8.979] },
+  { name: "Karu", lga: "Abuja Municipal", center: [7.563, 9.004] },
+  { name: "Nyanya", lga: "Abuja Municipal", center: [7.585, 9.031] },
+  { name: "Kubwa", lga: "Bwari", center: [7.324, 9.155] },
+  { name: "Dutse Alhaji", lga: "Bwari", center: [7.378, 9.163] },
+  { name: "Bwari", lga: "Bwari", center: [7.381, 9.285] },
+  { name: "Gwagwalada", lga: "Gwagwalada", center: [7.084, 8.943] },
+  { name: "Kuje", lga: "Kuje", center: [7.227, 8.880] },
 ];

@@ -22,12 +22,14 @@ import {
   type FloodFilter,
   type SortId,
 } from "@/lib/explore";
+import { unitLabel, type City } from "@/lib/cities";
 import type { Profile } from "@/lib/profiles";
 
 interface Props {
   rows: Area[];
   total: number;
   reviewedCount: number;
+  city: City;
   lgas: string[];
   profile: Profile | null;
   sort: SortId;
@@ -90,9 +92,9 @@ export default function Leaderboard(p: Props) {
         <Icon name="chevron-down" size={14} />
       </label>
       <label className="ex-select">
-        <span>LGA</span>
+        <span>{p.city.unit}</span>
         <select value={p.filters.lga} onChange={(e) => set({ lga: e.target.value })}>
-          <option value="">All LGAs</option>
+          <option value="">All {p.city.unit}s</option>
           {p.lgas.map((l) => (
             <option key={l} value={l}>{l}</option>
           ))}
@@ -140,7 +142,7 @@ export default function Leaderboard(p: Props) {
         <br />
         {p.filters.minRating || p.filters.flood !== "any"
           ? `Only ${p.reviewedCount} of ${p.total} areas have resident scores so far, so rating and flood filters leave few results.`
-          : "Try a different search or LGA."}
+          : "Try a different search or filter."}
       </p>
       <button type="button" className="ex-btn ghost sm" onClick={p.onClearFilters}>
         Clear filters
@@ -278,7 +280,7 @@ export default function Leaderboard(p: Props) {
                     <span className="rk">{rankable && n.scores ? scoredRank.get(n.slug) : ""}</span>
                     <button type="button" className="ex-pc-name" aria-expanded={on} onClick={() => p.onSelect(n.slug)}>
                       <b>{displayName(n.name)}</b>
-                      <small>{n.lga} LGA</small>
+                      <small>{unitLabel(n.lga)}</small>
                     </button>
                     {n.scores ? (
                       <ScoreBadge v={s} size="lg" />

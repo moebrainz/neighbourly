@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import Icon from "@/components/explore/Icon";
+import { unitLabel, type City } from "@/lib/cities";
 import { displayName, f1, plural } from "@/lib/home";
 
 export interface SearchArea {
@@ -15,7 +16,7 @@ export interface SearchArea {
 
 const MAX = 6;
 
-/** Matches by area name first, then by LGA. */
+/** Matches by area name first, then by LGA or area council. */
 function match(areas: SearchArea[], q: string): SearchArea[] {
   const s = q.trim().toLowerCase();
   if (!s) return areas.slice(0, MAX);
@@ -26,7 +27,7 @@ function match(areas: SearchArea[], q: string): SearchArea[] {
 }
 
 /** Area search with suggestions: arrow keys move, Enter opens, Escape closes. */
-export default function HomeSearch({ areas }: { areas: SearchArea[] }) {
+export default function HomeSearch({ city, areas }: { city: City; areas: SearchArea[] }) {
   const router = useRouter();
   const id = useId();
   const listId = `${id}-list`;
@@ -69,9 +70,9 @@ export default function HomeSearch({ areas }: { areas: SearchArea[] }) {
       : "";
 
   return (
-    <form className="hp-search" role="search" onSubmit={submit} aria-label="Search Lagos neighbourhoods">
+    <form className="hp-search" role="search" onSubmit={submit} aria-label={`Search ${city.name} neighbourhoods`}>
       <label htmlFor={`${id}-q`} className="hp-sr">
-        Search a Lagos neighbourhood or LGA
+        Search a neighbourhood or {city.unitText} in {city.name}
       </label>
       <Icon name="search" size={20} />
       <input
@@ -79,7 +80,7 @@ export default function HomeSearch({ areas }: { areas: SearchArea[] }) {
         id={`${id}-q`}
         type="search"
         autoComplete="off"
-        placeholder="Search a Lagos neighbourhood or LGA..."
+        placeholder={`Search ${city.name}, e.g. ${city.known.split(", ")[1]}`}
         value={query}
         role="combobox"
         aria-expanded={open}
@@ -131,7 +132,7 @@ export default function HomeSearch({ areas }: { areas: SearchArea[] }) {
             <Icon name="map-pin" size={16} />
             <span>
               <b>{displayName(a.name)}</b>
-              <small>{a.lga} LGA</small>
+              <small>{unitLabel(a.lga)}</small>
             </span>
             <em>{a.overall == null ? "Not reviewed yet" : `${f1(a.overall)} · ${plural(a.reviews, "review")}`}</em>
           </li>

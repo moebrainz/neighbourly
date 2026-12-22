@@ -1,9 +1,10 @@
 import Icon, { type IconName } from "./Icon";
 import { displayName, fmt, intentScore, type Area } from "@/lib/explore";
+import type { City } from "@/lib/cities";
 import type { Profile } from "@/lib/profiles";
 
 /** Headline numbers, from reviewed areas only, each saying how many reviews it rests on. */
-export default function StatCards({ areas, profile }: { areas: Area[]; profile: Profile | null }) {
+export default function StatCards({ city, areas, profile }: { city: City; areas: Area[]; profile: Profile | null }) {
   const reviewed = areas.filter((n) => n.scores && n.overall != null);
   if (reviewed.length === 0) return null;
   const top = (fn: (n: Area) => number) => [...reviewed].sort((a, b) => fn(b) - fn(a))[0];
@@ -43,7 +44,7 @@ export default function StatCards({ areas, profile }: { areas: Area[]; profile: 
     },
     {
       icon: "users",
-      title: "Lagos average",
+      title: `${city.name} average`,
       v: avg.toFixed(1),
       name: `${reviewed.length} of ${areas.length} areas reviewed`,
       note:
@@ -53,7 +54,7 @@ export default function StatCards({ areas, profile }: { areas: Area[]; profile: 
     },
   ];
   return (
-    <section className="ex-stats" aria-label="Lagos at a glance">
+    <section className="ex-stats" aria-label={`${city.name} at a glance`}>
       {cards.map((c) => (
         <div className="ex-stat" key={c.title}>
           <div className="ex-stat-h">

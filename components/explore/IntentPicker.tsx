@@ -9,7 +9,7 @@ export const INTENTS: {
   icon: IconName;
   desc: string;
 }[] = [
-  { id: null, label: "Just exploring", short: "Explore", icon: "compass", desc: "Discover neighbourhoods across Lagos." },
+  { id: null, label: "Just exploring", short: "Explore", icon: "compass", desc: "Browse every neighbourhood we list." },
   { id: "relocating", label: "Relocating", short: "Relocate", icon: "package", desc: "Find suitable areas to live." },
   { id: "buying", label: "Buying a home", short: "Buy a home", icon: "house", desc: "Evaluate neighbourhoods before purchasing property." },
   { id: "business", label: "Business location", short: "Business", icon: "store", desc: "Discover suitable locations for commercial activities." },

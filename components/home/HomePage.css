@@ -164,7 +164,7 @@ html:has(.hp) { scroll-behavior: smooth; scroll-padding-top: 88px; }
 .hp-conf-none { background: #f1f1f1; color: var(--muted); }
 .hp-ac-rows li {
   display: grid;
-  grid-template-columns: 18px 92px minmax(0, 1fr) 76px;
+  grid-template-columns: 18px 84px minmax(0, 1fr) 88px;
   align-items: center;
   gap: 8px;
   padding: 8px 0;
@@ -198,6 +198,8 @@ b.hp-t-bad, li.hp-t-bad b { color: var(--bad); }
 .hp-sketch { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .hp-sketch-land { fill: #fff; }
 .hp-sketch-water { fill: #e3f0db; }
+.hp-sketch-hill { fill: #ece9e1; }
+.hp-sketch-hlab { fill: #8c8468 !important; }
 .hp-sketch-road { fill: none; stroke: #ededed; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .hp-sketch-wlab { fill: #6f9a5c; font-family: var(--head); font-weight: 600; font-size: 18px; letter-spacing: 0.2em; text-transform: uppercase; }
 .hp-pin { fill: var(--black); stroke: #fff; stroke-width: 4; }
@@ -205,6 +207,7 @@ b.hp-t-bad, li.hp-t-bad b { color: var(--bad); }
 .hp-pin-top, .hp-pin-est { fill: var(--lime); }
 .hp-pin-text { fill: #fff; font-family: var(--head); font-weight: 800; font-size: 18px; pointer-events: none; }
 .hp-pin-name { font-family: var(--head); font-weight: 700; font-size: 20px; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 5px; }
+.hp-pin-far { font-size: 17px; fill: var(--muted); }
 .hp-sketch a:hover .hp-pin { stroke: var(--lime); }
 
 /* Numbers */
@@ -339,7 +342,7 @@ b.hp-t-bad, li.hp-t-bad b { color: var(--bad); }
   .hp-lgas li { grid-template-columns: 100px minmax(0, 1fr) 96px; }
   .hp-method { padding: 20px; }
   .hp-method dl { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .hp-ac-rows li { grid-template-columns: 18px 84px minmax(0, 1fr) 72px; }
+  .hp-ac-rows li { grid-template-columns: 18px 84px minmax(0, 1fr) 88px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -374,6 +377,7 @@ b.hp-t-bad, li.hp-t-bad b { color: var(--bad); }
 }
 .hp-near button:hover { background: #e0efd6; }
 .hp-near p { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.hp-near p a { color: var(--good); font-weight: 700; text-decoration: underline; }
 .hp-near p:empty { display: none; }
 .hp-hero-tip { margin-top: 8px; font-size: 13px; color: var(--muted); background: rgba(255, 255, 255, 0.9); padding: 4px 8px; display: inline-block; }
 .hp .mb-pin-empty.mb-pin-selected { width: 24px; height: 24px; border: 4px solid var(--lime); }

@@ -1,11 +1,12 @@
 import { MAP_SCORES, THINGS_SCORED, formatDate, type HomeData } from "@/lib/home";
+import type { City } from "@/lib/cities";
 import { SCORE_KEYS } from "@/lib/neighbourhoodTypes";
 
 /** The platform in numbers, all worked out from the live area list. */
-export function HomeStats({ data }: { data: HomeData }) {
+export function HomeStats({ city, data }: { city: City; data: HomeData }) {
   const last = formatDate(data.lastReviewAt);
   const stats: [string | number, string, string][] = [
-    [data.all.length, "Neighbourhoods listed", `Across ${data.lgaCount} LGAs`],
+    [data.all.length, "Neighbourhoods listed", `Across ${data.lgaCount} ${city.unitText}${data.lgaCount === 1 ? "" : "s"}`],
     [data.totalReviews, "Resident reviews", last ? `Latest ${last}` : "Be the first to add one"],
     [data.reviewed.length, "Areas with reviews", `${data.listedOnly.length} still waiting`],
     [THINGS_SCORED, "Things scored", `${SCORE_KEYS.length} resident ratings + ${MAP_SCORES} from map data`],
@@ -26,9 +27,9 @@ export function HomeStats({ data }: { data: HomeData }) {
 }
 
 /** Three steps from search to decision. Each one describes something the site does today. */
-export function HomeSteps({ areaCount }: { areaCount: number }) {
+export function HomeSteps({ city, areaCount }: { city: City; areaCount: number }) {
   const steps = [
-    ["Search", `Type an area or LGA. ${areaCount} Lagos areas are listed.`],
+    ["Search", `Type an area or ${city.unitText}. ${areaCount} ${city.name} areas are listed.`],
     ["Compare", "Put up to 4 areas side by side, ranked for what you're doing."],
     ["Decide", "See what residents say, how far help is, and how many reviews it rests on."],
   ];
