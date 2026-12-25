@@ -409,6 +409,28 @@ body {
   color: #fff;
 }
 
+/* Areas of the chosen LGA, shown once it's picked. */
+.area-field {
+  animation: area-in 0.25s ease-out;
+}
+
+@keyframes area-in {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+.pill-other {
+  border-style: dashed;
+}
+
+.area-other {
+  position: relative;
+  margin-top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .area-field { animation: none; }
+}
+
 .anon-row {
   margin-top: 4px;
   padding-top: 16px;
