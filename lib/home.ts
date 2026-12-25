@@ -74,7 +74,7 @@ export interface HomeData {
   lgaCount: number;
   lastReviewAt: string | null;
   lastMapDataAt: string | null;
-  /** Per LGA: areas listed and how many of them have reviews, most areas first. */
+  /** Per LGA: areas listed and how many of them have reviews, most reviewed first. */
   byLga: { lga: string; listed: number; reviewed: number }[];
   carriers: string[];
 }
@@ -101,7 +101,7 @@ export function homeData(all: NeighbourhoodSummary[]): HomeData {
     lastMapDataAt: latest(all.map((n) => n.access?.computedAt)),
     byLga: Array.from(lgas.entries())
       .map(([lga, v]) => ({ lga, ...v }))
-      .sort((a, b) => b.listed - a.listed || b.reviewed - a.reviewed || a.lga.localeCompare(b.lga)),
+      .sort((a, b) => b.reviewed - a.reviewed || b.listed - a.listed || a.lga.localeCompare(b.lga)),
     carriers: CARRIERS.map((c) => c.label),
   };
 }

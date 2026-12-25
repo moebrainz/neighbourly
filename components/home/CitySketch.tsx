@@ -17,6 +17,8 @@ export interface SketchPin {
 
 const W = 1000;
 const H = 667;
+/** Most unreviewed out-of-town areas to mark along the edges. */
+const MAX_EDGE_PINS = 4;
 
 /** Turns [lng, lat] into a position on a city's drawing. */
 const projector =
@@ -95,6 +97,16 @@ export default function CitySketch({
     const arrow = x < 0 ? "←" : x > W ? "→" : y < 0 ? "↑" : y > H ? "↓" : "";
     return { at, arrow };
   };
+  // Unreviewed areas beyond the drawing are only counted once there are too many
+  // to line its edges, and reviewed pins go last so they sit on top.
+  const isFar = (p: SketchPin) => {
+    const [x, y] = project(p.center);
+    return !!p.muted && !p.highlight && (x < 0 || x > W || y < 0 || y > H);
+  };
+  const farCount = focus ? 0 : pins.filter(isFar).length;
+  const hideFar = farCount > MAX_EDGE_PINS;
+  const rank = (p: SketchPin) => (p.highlight ? 2 : p.muted ? 0 : 1);
+  const shown = pins.filter((p) => !hideFar || !isFar(p)).sort((a, b) => rank(a) - rank(b));
   return (
     <svg
       className="hp-sketch"
@@ -118,7 +130,12 @@ export default function CitySketch({
             {l.text}
           </text>
         ))}
-      {pins.map((p) => {
+      {hideFar && showNames && (
+        <text x={W - 24} y={H - 20} textAnchor="end" className="hp-pin-name hp-pin-far">
+          + {farCount} more areas outside this map
+        </text>
+      )}
+      {shown.map((p) => {
         const { at: [x, y], arrow } = focus ? { at: project(p.center), arrow: "" } : place(p.center);
         const r = p.highlight ? 26 : p.muted ? 10 : 15;
         return (

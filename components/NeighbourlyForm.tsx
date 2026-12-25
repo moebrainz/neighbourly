@@ -1,7 +1,7 @@
 "use client";
 
 import type { FormData, NetworkCarrier, Step } from "@/types/form";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import * as Toast from "@radix-ui/react-toast";
 import NetworkRating from "./NetworkRating";
 import SiteFooter from "./site/SiteFooter";
@@ -9,6 +9,7 @@ import SiteNav from "./site/SiteNav";
 import StarRating from "./StarRating";
 import { CITIES, CITY_LIST, cityOfUnit, type CityId } from "@/lib/cities";
 import { POWER_BANDS } from "@/lib/neighbourhoodTypes";
+import { areasInUnit, findListedArea } from "@/lib/seedAreas";
 
 const STEPS: Step[] = [
   { id: 1, label: "Location", short: "01" },
@@ -59,6 +60,14 @@ export default function NeighbourlyForm({ initialCity }: { initialCity?: CityId 
   const [pickedCity, setPickedCity] = useState<CityId>(initialCity ?? "lagos");
   const city = formData.lga ? cityOfUnit(formData.lga) : CITIES[pickedCity];
   const [isMounted, setIsMounted] = useState(false);
+
+  // The chosen LGA's listed areas, or a typed name when the area isn't one of
+  // them (picked "not listed", or came from a link or saved draft).
+  const [typingArea, setTypingArea] = useState(false);
+  const areaInput = useRef<HTMLInputElement>(null);
+  const listedAreas = areasInUnit(formData.lga);
+  const pickedArea = typingArea ? undefined : findListedArea(formData.lga, formData.estate);
+  const showAreaInput = typingArea || listedAreas.length === 0 || (!!formData.estate && !pickedArea);
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -161,7 +170,7 @@ export default function NeighbourlyForm({ initialCity }: { initialCity?: CityId 
   };
 
   const canProceed = (): boolean => {
-    if (step === 1) return !!formData.lga && !!formData.estate;
+    if (step === 1) return !!formData.lga && !!formData.estate.trim();
     if (step === 2)
       return formData.power > 0 && formData.flooding > 0 && formData.roads > 0;
     if (step === 3)
@@ -216,6 +225,7 @@ export default function NeighbourlyForm({ initialCity }: { initialCity?: CityId 
 
   const resetForm = () => {
     setSubmitted(false);
+    setTypingArea(false);
     setStep(1);
     setFormData(initialFormData);
     clearStorage();
@@ -324,6 +334,7 @@ export default function NeighbourlyForm({ initialCity }: { initialCity?: CityId 
                     onClick={() => {
                       if (c.id === city.id) return;
                       setPickedCity(c.id);
+                      setTypingArea(false);
                       // The old area can't be in the new city.
                       setFormData((prev) => ({ ...prev, lga: "", estate: "", lng: undefined, lat: undefined }));
                     }}
@@ -341,7 +352,11 @@ export default function NeighbourlyForm({ initialCity }: { initialCity?: CityId 
               <div className="select-wrap">
                 <select
                   value={formData.lga}
-                  onChange={(e) => update("lga", e.target.value)}
+                  onChange={(e) => {
+                    // The old area can't be in the new LGA.
+                    setTypingArea(false);
+                    setFormData((prev) => ({ ...prev, lga: e.target.value, estate: "", lng: undefined, lat: undefined }));
+                  }}
                 >
                   <option value="">Select {city.unit}</option>
                   {city.units.map((l) => (
@@ -352,85 +367,129 @@ export default function NeighbourlyForm({ initialCity }: { initialCity?: CityId 
               </div>
             </div>
 
-            <div className="field" style={{ position: "relative" }}>
-              <label>
-                Estate / Area Name <span className="req">*</span>
-              </label>
-              <input
-                type="text"
-                placeholder={city.example}
-                value={formData.estate}
-                onChange={(e) => {
-                  // Typing by hand clears any location picked from search.
-                  setFormData((prev) => ({
-                    ...prev,
-                    estate: e.target.value,
-                    lng: undefined,
-                    lat: undefined,
-                  }));
-                  setShowSuggestions(true);
-                }}
-                onFocus={() => setShowSuggestions(true)}
-                onBlur={() => {
-                  setTimeout(() => setShowSuggestions(false), 200);
-                }}
-              />
-              
-              {showSuggestions && formData.estate.length >= 3 && (
-                <div style={{
-                  position: "absolute",
-                  top: "100%",
-                  left: 0,
-                  right: 0,
-                  background: "#fff",
-                  border: "1px solid #e0ded8",
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                  zIndex: 50,
-                  maxHeight: "200px",
-                  overflowY: "auto",
-                  marginTop: "4px"
-                }}>
-                  {isSearching ? (
-                    <div style={{ padding: "12px", fontSize: "13px", color: "#888", textAlign: "center" }}>
-                      Searching...
-                    </div>
-                  ) : suggestions.length > 0 ? (
-                    suggestions.map((s, i) => (
-                      <div
-                        key={i}
-                        style={{
-                          padding: "10px 14px",
-                          borderBottom: i < suggestions.length - 1 ? "1px solid #f0eee8" : "none",
-                          fontSize: "14px",
-                          cursor: "pointer",
-                          color: "#1a1a18"
-                        }}
-                        onMouseDown={(e) => {
-                          e.preventDefault();
-                          setFormData((prev) => ({
-                            ...prev,
-                            estate: s.text,
-                            lng: s.center?.[0],
-                            lat: s.center?.[1],
-                          }));
+            {/* The areas to pick from depend on the LGA, so they appear once it's chosen. */}
+            {formData.lga && (
+              <div className="field area-field" key={formData.lga}>
+                <label id="area-label">
+                  Estate / Area in {formData.lga} <span className="req">*</span>
+                </label>
+                {listedAreas.length > 0 && (
+                  <div className="tenure-pills" role="group" aria-labelledby="area-label">
+                    {listedAreas.map((a) => (
+                      <button
+                        key={a.name}
+                        type="button"
+                        className={`pill ${pickedArea === a ? "selected" : ""}`}
+                        aria-pressed={pickedArea === a}
+                        onClick={() => {
+                          setTypingArea(false);
                           setShowSuggestions(false);
+                          setFormData((prev) => ({ ...prev, estate: a.name, lng: undefined, lat: undefined }));
                         }}
                       >
-                        <div style={{ fontWeight: 500 }}>{s.text}</div>
-                        <div style={{ fontSize: "11px", color: "#888", marginTop: "2px" }}>
-                          {s.place_name.replace(`${s.text}, `, "")}
+                        {a.name}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className={`pill pill-other ${showAreaInput ? "selected" : ""}`}
+                      aria-pressed={showAreaInput}
+                      onClick={() => {
+                        if (showAreaInput) return;
+                        setTypingArea(true);
+                        setFormData((prev) => ({ ...prev, estate: "", lng: undefined, lat: undefined }));
+                        setTimeout(() => areaInput.current?.focus(), 0);
+                      }}
+                    >
+                      My area isn&apos;t listed
+                    </button>
+                  </div>
+                )}
+                {showAreaInput && (
+                  <div className="area-other">
+                  <input
+                    ref={areaInput}
+                    id="area-name"
+                    type="text"
+                    aria-label="Estate or area name"
+                    placeholder={city.example}
+                    autoComplete="off"
+                    value={formData.estate}
+                    onChange={(e) => {
+                      // Typing by hand clears any location picked from search.
+                      setTypingArea(true);
+                      setFormData((prev) => ({
+                        ...prev,
+                        estate: e.target.value,
+                        lng: undefined,
+                        lat: undefined,
+                      }));
+                      setShowSuggestions(true);
+                    }}
+                    onFocus={() => setShowSuggestions(true)}
+                    onBlur={() => {
+                      setTimeout(() => setShowSuggestions(false), 200);
+                    }}
+                  />
+              
+                  {showSuggestions && formData.estate.length >= 3 && (
+                    <div style={{
+                      position: "absolute",
+                      top: "100%",
+                      left: 0,
+                      right: 0,
+                      background: "#fff",
+                      border: "1px solid #e0ded8",
+                      borderRadius: "8px",
+                      boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                      zIndex: 50,
+                      maxHeight: "200px",
+                      overflowY: "auto",
+                      marginTop: "4px"
+                    }}>
+                      {isSearching ? (
+                        <div style={{ padding: "12px", fontSize: "13px", color: "#888", textAlign: "center" }}>
+                          Searching...
                         </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div style={{ padding: "12px", fontSize: "13px", color: "#888", textAlign: "center" }}>
-                      No results found
+                      ) : suggestions.length > 0 ? (
+                        suggestions.map((s, i) => (
+                          <div
+                            key={i}
+                            style={{
+                              padding: "10px 14px",
+                              borderBottom: i < suggestions.length - 1 ? "1px solid #f0eee8" : "none",
+                              fontSize: "14px",
+                              cursor: "pointer",
+                              color: "#1a1a18"
+                            }}
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              setFormData((prev) => ({
+                                ...prev,
+                                estate: s.text,
+                                lng: s.center?.[0],
+                                lat: s.center?.[1],
+                              }));
+                              setShowSuggestions(false);
+                            }}
+                          >
+                            <div style={{ fontWeight: 500 }}>{s.text}</div>
+                            <div style={{ fontSize: "11px", color: "#888", marginTop: "2px" }}>
+                              {s.place_name.replace(`${s.text}, `, "")}
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <div style={{ padding: "12px", fontSize: "13px", color: "#888", textAlign: "center" }}>
+                          No match on the map. We&apos;ll use the name you typed.
+                        </div>
+                      )}
                     </div>
                   )}
-                </div>
-              )}
-            </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="field">
               <label>
