@@ -2069,3 +2069,14 @@ body {
 .band-pill { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; line-height: 1.2; }
 .band-pill b { font-weight: 700; }
 .band-pill small { font-size: 11px; opacity: 0.75; }
+
+/* Review form: optional location check before sending */
+.loc-check { padding: 16px; margin-bottom: 16px; border: 1.5px solid #e0ded8; }
+.loc-check.ok { border-color: #57b12d; }
+.loc-check h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: #1a1a18; }
+.loc-check p { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: #666; }
+.loc-check p a { color: inherit; text-decoration: underline; }
+.loc-check .loc-result { font-weight: 600; color: #1a1a18; }
+.loc-check.ok .loc-result { color: #3b7d1c; }
+.loc-check .loc-problem { color: #b23a2a; }
+.loc-check .btn-ghost:disabled { opacity: 0.6; cursor: default; transform: none; }

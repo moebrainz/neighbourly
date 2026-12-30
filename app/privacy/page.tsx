@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const UPDATED = "22 December 2026";
+const UPDATED = "30 December 2026";
 
 const SECTIONS = [
   { id: "short", title: "The short version" },
@@ -40,6 +40,7 @@ export default function PrivacyPage() {
           <li>When you share a review, we store your ratings and answers about the area, not who you are.</li>
           <li>Your comment is shown publicly on the area&apos;s page. Your street name is only shown if you turn off &ldquo;Submit anonymously&rdquo;.</li>
           <li>If you let the home page use your location, it stays in your browser and is only used to find your nearest area.</li>
+          <li>If you choose to share your location when you send a review, we save it to within about 100 metres to check the review. It&apos;s never shown on the site.</li>
           <li>We don&apos;t run ads, sell data or use analytics or tracking cookies.</li>
         </ul>
       </section>
@@ -55,9 +56,16 @@ export default function PrivacyPage() {
           <li>Your electricity band (A to D), if you choose one, and your usual transport cost range.</li>
           <li>Your comment, if you write one, and whether you chose to submit anonymously.</li>
           <li>The date and time you sent it.</li>
+          <li>
+            Your device&apos;s location, only if you press &ldquo;Share my location&rdquo; and allow it in your browser. We
+            round it to about 100 metres before it leaves your device, and save it with how accurate your device said it
+            was, how far it is from the area, and whether it matches. This applies to anonymous reviews too. If you
+            don&apos;t share it, we save only that you didn&apos;t.
+          </li>
         </ul>
         <p>
-          We use this only to work out each area&apos;s scores and show residents&apos; comments. Please
+          We use this only to work out each area&apos;s scores, show residents&apos; comments and check that reviews
+          come from people who know the area. Please
           don&apos;t put your name, phone number or anything else that identifies you or other people in a comment.
         </p>
       </section>
@@ -71,6 +79,7 @@ export default function PrivacyPage() {
             range and the date. Your street name is added only if you turned off &ldquo;Submit anonymously&rdquo;.
           </li>
           <li>The exact map point you picked isn&apos;t shown. It&apos;s averaged with others to place the area on the map.</li>
+          <li>Your device&apos;s location, if you shared it, is never shown and isn&apos;t used to place the area on the map.</li>
         </ul>
         <p className="info-note">
           When an area has only one or two reviews, its scores are close to what those reviewers said. Keep that in
@@ -89,7 +98,7 @@ export default function PrivacyPage() {
           CheckArea sets one cookie of its own. It remembers which city you chose, Lagos or Abuja, for a year, so
           we don&apos;t have to ask each time. It says nothing else about you.
         </p>
-        <h3>Your location</h3>
+        <h3>Your location on the home page</h3>
         <p>
           On the home page you can press &ldquo;Show the area nearest me&rdquo;. Your browser then asks whether to share
           your location. If you allow it, the page uses it in your browser only, to pick the nearest listed area. It
@@ -136,7 +145,7 @@ export default function PrivacyPage() {
         <h2 id="choices-h">Your choices</h2>
         <ul>
           <li>You can use every part of CheckArea without sharing a review.</li>
-          <li>All fields except the area and ratings are optional. Leave out anything you&apos;d rather not share.</li>
+          <li>All fields except the area and ratings are optional, including your location. Leave out anything you&apos;d rather not share.</li>
           <li>You can clear the saved draft of your review at any time by clearing your browser&apos;s site data.</li>
           <li>
             Because reviews don&apos;t carry your name, we can&apos;t look one up by person. To ask for a review to be

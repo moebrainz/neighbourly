@@ -1,3 +1,4 @@
+import { LOCATION_STATUSES } from "@/lib/locationCheck";
 import mongoose, { Schema, model, models } from "mongoose";
 
 const ReviewSchema = new Schema(
@@ -31,6 +32,18 @@ const ReviewSchema = new Schema(
     location: {
       type: { type: String, enum: ["Point"] },
       coordinates: { type: [Number], default: undefined },
+    },
+
+    // Where the reviewer's device was when they sent this, if they shared it.
+    // Private: never send it to the browser. Reviews before 2027 don't have it.
+    locationCheck: {
+      status: { type: String, enum: LOCATION_STATUSES },
+      distanceKm: { type: Number },
+      device: {
+        lng: { type: Number },
+        lat: { type: Number },
+        accuracyM: { type: Number },
+      },
     },
   },
   { timestamps: true },
