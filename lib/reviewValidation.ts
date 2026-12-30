@@ -1,4 +1,5 @@
 import { CITY_LIST } from "@/lib/cities";
+import { checkLocation, cleanDevice, type LocationCheck } from "@/lib/locationCheck";
 import { isPowerBand, type PowerBand } from "@/lib/neighbourhoodTypes";
 
 export interface ValidReview {
@@ -22,6 +23,7 @@ export interface ValidReview {
   overallComment: string;
   anonymous: boolean;
   location?: { type: "Point"; coordinates: [number, number] };
+  locationCheck: LocationCheck;
 }
 
 type Result = { ok: true; data: ValidReview } | { ok: false; errors: string[] };
@@ -131,6 +133,8 @@ export function validateReview(body: unknown): Result {
       overallComment: text(b.overallComment, 1000),
       anonymous: b.anonymous !== false,
       ...(location ? { location } : {}),
+      // Worked out here, so a result sent by the browser is never trusted.
+      locationCheck: checkLocation(cleanDevice(b.device), { lga, estate, picked: location?.coordinates }),
     },
   };
 }

@@ -3,11 +3,13 @@
 import type { FormData, NetworkCarrier, Step } from "@/types/form";
 import { useState, useEffect, useRef } from "react";
 import * as Toast from "@radix-ui/react-toast";
+import LocationCheckField from "./LocationCheckField";
 import NetworkRating from "./NetworkRating";
 import SiteFooter from "./site/SiteFooter";
 import SiteNav from "./site/SiteNav";
 import StarRating from "./StarRating";
 import { CITIES, CITY_LIST, cityOfUnit, type CityId } from "@/lib/cities";
+import { checkLocation, type DeviceLocation } from "@/lib/locationCheck";
 import { POWER_BANDS } from "@/lib/neighbourhoodTypes";
 import { areasInUnit, findListedArea } from "@/lib/seedAreas";
 
@@ -60,6 +62,13 @@ export default function NeighbourlyForm({ initialCity }: { initialCity?: CityId 
   const [pickedCity, setPickedCity] = useState<CityId>(initialCity ?? "lagos");
   const city = formData.lga ? cityOfUnit(formData.lga) : CITIES[pickedCity];
   const [isMounted, setIsMounted] = useState(false);
+  // Kept out of formData so it's never saved in the browser's draft.
+  const [device, setDevice] = useState<DeviceLocation | null>(null);
+  const locationCheck = checkLocation(device, {
+    lga: formData.lga,
+    estate: formData.estate,
+    picked: formData.lng != null && formData.lat != null ? [formData.lng, formData.lat] : undefined,
+  });
 
   // The chosen LGA's listed areas, or a typed name when the area isn't one of
   // them (picked "not listed", or came from a link or saved draft).
@@ -204,7 +213,7 @@ export default function NeighbourlyForm({ initialCity }: { initialCity?: CityId 
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(device ? { ...formData, device } : formData),
       });
 
       if (!res.ok) {
@@ -226,6 +235,7 @@ export default function NeighbourlyForm({ initialCity }: { initialCity?: CityId 
   const resetForm = () => {
     setSubmitted(false);
     setTypingArea(false);
+    setDevice(null);
     setStep(1);
     setFormData(initialFormData);
     clearStorage();
@@ -766,10 +776,18 @@ export default function NeighbourlyForm({ initialCity }: { initialCity?: CityId 
                 </div>
               )}
 
+            <LocationCheckField
+              area={formData.estate.trim() || "this area"}
+              check={locationCheck}
+              onChange={setDevice}
+            />
+
             <div className="submit-notice">
               <span>🔒</span>
               {formData.anonymous
-                ? "Submitting anonymously. No personal data stored."
+                ? device
+                  ? "Submitting anonymously. Your approximate location is saved with the review but never shown."
+                  : "Submitting anonymously. No personal data stored."
                 : "Not anonymous: your street name will be shown with your comment."}
             </div>
           </div>
